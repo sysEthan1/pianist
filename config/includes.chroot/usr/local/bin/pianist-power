@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Paneldeki güç düğmesi: kapat / yeniden başlat / oturumu kapat
 printf '%s\n' \
   "Kapat,sudo -n /usr/sbin/poweroff,system-shutdown" \

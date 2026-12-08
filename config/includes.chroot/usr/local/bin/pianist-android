@@ -1,6 +1,7 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Waydroid'i X11 masaüstünün içinde bir Weston penceresinde çalıştırır
-command -v waydroid >/dev/null || exec lxterminal -e sudo pianist-android-setup
+command -v waydroid >/dev/null || exec uxterm -e sudo pianist-android-setup
 SOCK=wayland-pianist
 pgrep -f "weston.*$SOCK" >/dev/null || {
     weston --backend=x11-backend.so --socket=$SOCK --width=1280 --height=720 &

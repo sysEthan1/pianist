@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """ISO'yu QEMU'da açar, masaüstünün ve 2. konsoldaki fastfetch'in ekran görüntüsünü alır.
 Kullanım: python3 tests/screenshot.py pianist-amd64.iso <çıktı_klasörü>
 """

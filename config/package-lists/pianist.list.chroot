@@ -31,7 +31,7 @@ openbox
 tint2
 jgmenu
 pcmanfm
-lxterminal
+xterm
 feh
 fonts-dejavu-core
 

@@ -6,7 +6,7 @@
 |---|---|
 | Kernel | Linux 6.12 tabanlı **Pianist kernel** (`-pianist`). İsteğe bağlı; derlenmezse Debian kernel'i kullanılır |
 | Taban | Debian 13 "trixie" |
-| Masaüstü | Openbox + tint2. Ekran yöneticisi ve masaüstü simgeleri yok, arka planda sadece panel çalışır |
+| Masaüstü | Openbox + tint2 + uxterm. Ekran yöneticisi ve masaüstü simgeleri yok, arka planda sadece panel çalışır |
 | Boştaki RAM | ~150–250 MB (GNOME'da ~1 GB) |
 | Bellek | zram (zstd): RAM'in yarısı sıkıştırılmış takas alanı |
 | En az donanım | 64-bit işlemci, 1 GB RAM (2 GB önerilir), 8 GB disk |
@@ -36,7 +36,7 @@ pur'dan kurmadan önce tarif ekranda gösterilir ve onay istenir, yay'deki PKGBU
 
 ## Logo ve fastfetch
 
-Logo, kuyruklu piyanonun üstten görünen sade bir silüeti. Pianist Mini'de dik piyano. Terminal her açıldığında `fastfetch` bu logoyu sistem bilgileriyle birlikte gösterir. Logo masaüstü duvar kâğıdında da var.
+Logo, kuyruklu piyanoda çalan bir piyanistin sade piksel çizimi. Pianist Mini'de aynı piyanist dik piyanoda çalıyor. Terminal her açıldığında `fastfetch` bu logoyu sistem bilgileriyle birlikte gösterir. Logo masaüstü duvar kâğıdında da var.
 
 - Logo dosyaları: `/usr/share/pianist/`
 - fastfetch ayarı: `/etc/xdg/fastfetch/config.jsonc`
@@ -126,3 +126,12 @@ logo/                            Logoları çizen betik ve görseller
 ```
 
 Uygulama tarifleri ayrı bir depoda: [sysEthan1/pur](https://github.com/sysEthan1/pur)
+
+## Lisans
+
+- **Kod** (betikler, `pie`, `pianist-run`, derleme ayarları): [GPL-3.0-or-later](LICENSE). Değiştirilmiş sürümler de aynı lisansla, kaynak koduyla birlikte dağıtılmalıdır.
+- **Logo ve görseller** (`logo/`, `branding/`, duvar kâğıdı): [CC BY-SA 4.0](logo/LICENSE).
+- **ISO'daki Debian paketleri:** her biri kendi lisansıyla gelir. Ayrıntılar sistemde `/usr/share/doc/<paket>/copyright` dosyalarında.
+- **pur tarifleri:** ayrı depoda, [0BSD](https://github.com/sysEthan1/pur/blob/main/LICENSE) lisanslı.
+
+Telif hakkı (C) 2026 sysEthan1

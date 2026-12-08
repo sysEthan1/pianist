@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Android desteğini (Waydroid) ilk kullanımda kurar — ISO küçük kalsın diye isteğe bağlı.
 set -e
 [ "$(id -u)" -eq 0 ] || { echo "sudo ile çalıştırın"; exit 1; }

@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # pie — Pianist paket yardımcısı (yay benzeri)
 # Kaynaklar:  apt (Debian deposu) · flatpak (Flathub) · pur (Pianist Kullanıcı Deposu)
 #
@@ -339,7 +340,7 @@ cmd_clean() {
     have flatpak && flatpak uninstall -y --unused --noninteractive
     ok "Temizlendi"
 }
-usage() { sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,18p' "$0" | sed 's/^# \{0,1\}//'; }
 
 # ---------------------------------------------------------------- argümanlar
 args=()

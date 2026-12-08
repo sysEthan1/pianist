@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
 # pianist-run — "her şeyi aç" başlatıcısı
 # .exe .msi .bat .lnk  -> Wine (Windows)
 # .apk                 -> Waydroid (Android)
@@ -18,7 +19,7 @@ ext="$(printf '%s' "${f##*.}" | tr '[:upper:]' '[:lower:]')"
 
 kur() {   # kur <komut> <kurulum-betiği> <açıklama>: eksikse ilk kullanımda kur
     command -v "$1" >/dev/null && return 0
-    lxterminal -t "Pianist" -e sh -c "echo '$3 ilk kez kuruluyor (internet gerekir)...'; sudo $2; echo; read -p 'Enter ile kapatın' x"
+    uxterm -T "Pianist" -e sh -c "echo '$3 ilk kez kuruluyor (internet gerekir)...'; sudo $2; echo; read -p 'Enter ile kapatın' x"
     command -v "$1" >/dev/null || hata "$3 kurulamadı"
 }
 
@@ -36,14 +37,14 @@ case "$ext" in
         chmod +x "$f"
         exec "$f" ;;
     flatpakref)
-        exec lxterminal -e flatpak install --user -y --from "$f" ;;
+        exec uxterm -e flatpak install --user -y --from "$f" ;;
     flatpak)
-        exec lxterminal -e flatpak install --user -y --bundle "$f" ;;
+        exec uxterm -e flatpak install --user -y --bundle "$f" ;;
     deb)
-        exec lxterminal -e sudo apt-get install -y "$f" ;;
+        exec uxterm -e sudo apt-get install -y "$f" ;;
     apk)
         if ! command -v waydroid >/dev/null; then
-            exec lxterminal -e sh -c "sudo pianist-android-setup && waydroid app install '$f'; read -p 'Enter ile kapatın' x"
+            exec uxterm -e sh -c "sudo pianist-android-setup && waydroid app install '$f'; read -p 'Enter ile kapatın' x"
         fi
         pianist-android >/dev/null 2>&1 &
         sleep 8

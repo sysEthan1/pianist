@@ -1,4 +1,5 @@
-"""Pianist amblemi: kuyruklu piyanonun üstten silüeti (Pianist) ve dik piyano (Pianist Mini).
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Pianist amblemi: kuyruklu piyanoda çalan bir piyanist (Pianist), dik piyanoda (Pianist Mini).
 Sade, düz renkli piksel çizim. Çıktılar:
   <ad>.png / <ad>-icon.png    büyütülmüş görseller
   <ad>.ansi                   fastfetch (terminal, 24-bit renk, yarım blok)
@@ -29,35 +30,58 @@ def outline(im, col):
                 o[x, y] = col + (255,)
     return im
 
-def keys(d, x0, x1, y):
-    d.rectangle([x0, y, x1, y + 2], fill=WKEY)
-    pat = [1, 1, 0, 1, 1, 1, 0]                    # siyah tuş deseni (2+3)
-    for i, x in enumerate(range(x0 + 1, x1)):
-        if pat[i % 7]:
-            d.point((x, y), fill=BKEY); d.point((x, y + 1), fill=BKEY)
+SKIN = (244, 196, 160)
+HAIR = (46, 34, 64)
+COAT = (226, 116, 76)
+PANT = (52, 58, 88)
+WOOD = (120, 72, 56)
+CUSH = (202, 62, 112)
+LID  = (70, 40, 92)
+
+def keys(d, x0, x1, y, h=2):
+    d.rectangle([x0, y, x1, y + h - 1], fill=WKEY)
+    pat = [1, 1, 0, 1, 1, 1, 0]
+    for i, x in enumerate(range(x0, x1 + 1)):
+        if pat[i % 7]: d.point((x, y), fill=BKEY)
+
+def player(d, kx):
+    """Tabureye oturmuş, kx'teki tuşlara uzanan piyanist (yandan)."""
+    d.rectangle([1, 18, 8, 19], fill=CUSH)            # tabure
+    d.rectangle([2, 20, 2, 25], fill=WOOD); d.rectangle([7, 20, 7, 25], fill=WOOD)
+    d.rectangle([3, 16, kx, 17], fill=PANT)            # uyluk
+    d.rectangle([kx - 1, 18, kx, 24], fill=PANT)       # baldır
+    d.rectangle([kx - 1, 25, kx + 2, 25], fill=EDGE)   # ayakkabı
+    d.rectangle([2, 10, 7, 17], fill=COAT)             # gövde
+    d.rectangle([6, 11, kx - 1, 12], fill=COAT)        # kol
+    d.rectangle([kx, 12, kx + 1, 12], fill=SKIN)       # el
+    d.rectangle([3, 4, 7, 9], fill=SKIN)               # baş
+    d.rectangle([2, 3, 7, 5], fill=HAIR)               # saç
+    d.rectangle([2, 6, 3, 8], fill=HAIR)
+    d.point((6, 6), fill=EDGE)                         # göz
 
 def grand():
-    W, H = 22, 30
+    W, H = 32, 27
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    # üstten silüet: solda düz kenar, sağda kıvrılan kenar, tepede kuyruk
-    d.polygon([(2, 25), (2, 4), (3, 2), (5, 1), (7, 1), (9, 3), (10, 7), (11, 10),
-               (13, 13), (16, 16), (18, 18), (19, 20), (19, 25)], fill=BODY)
-    # pirinç döküm çizgisi, kıvrımı takip eder
-    d.line([(4, 22), (4, 5), (6, 3), (8, 5), (9, 9), (11, 13), (14, 16), (16, 18), (17, 20), (17, 22)], fill=GOLD)
-    keys(d, 1, 20, 26)
-    d.rectangle([1, 29, 20, 29], fill=EDGE)
+    d.polygon([(12, 11), (28, 1), (30, 1), (30, 11)], fill=LID)      # açık kapak
+    d.line([(25, 11), (27, 5)], fill=GOLD)                            # kapak çubuğu
+    d.rectangle([12, 12, 30, 17], fill=BODY)                          # gövde
+    d.rectangle([12, 12, 30, 12], fill=GOLD)
+    d.rectangle([13, 18, 14, 25], fill=BODY); d.rectangle([28, 18, 29, 25], fill=BODY)  # ayaklar
+    d.rectangle([20, 18, 21, 23], fill=BODY); d.rectangle([19, 24, 22, 24], fill=GOLD)  # pedal
+    player(d, 10)
+    keys(d, 9, 12, 13)
     return outline(im, EDGE)
 
 def upright():
-    W, H = 22, 30
+    W, H = 32, 27
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rectangle([3, 3, 18, 25], fill=BODY)
-    d.rectangle([2, 2, 19, 3], fill=EDGE)
-    d.rectangle([6, 6, 15, 12], outline=GOLD)          # üst panel çerçevesi
-    keys(d, 1, 20, 15)
-    d.rectangle([1, 18, 20, 18], fill=EDGE)
-    d.rectangle([6, 20, 15, 24], outline=GOLD)         # alt panel
-    d.rectangle([3, 26, 4, 28], fill=BODY); d.rectangle([17, 26, 18, 28], fill=BODY)
+    d.rectangle([14, 2, 28, 25], fill=BODY)                           # gövde
+    d.rectangle([13, 1, 29, 2], fill=EDGE)
+    d.rectangle([17, 4, 25, 9], outline=GOLD)                         # üst panel
+    d.rectangle([9, 15, 28, 16], fill=BODY)
+    d.rectangle([17, 18, 25, 23], outline=GOLD)                       # alt panel
+    player(d, 10)
+    keys(d, 9, 28, 13)
     return outline(im, EDGE)
 
 def crop(im): return im.crop(im.getbbox())
@@ -79,13 +103,13 @@ def ansi(im):
     return "\n".join(rows) + "\n", w, h // 2
 
 def tty(im):
-    """Linux konsolu için ASCII: $1 gövde, $2 pirinç, $3 beyaz tuş, $4 kenar/siyah tuş."""
+    """Linux konsolu için ASCII: $1 piyano, $2 pirinç, $3 beyaz/ten, $4 kenar, $5 kazak, $6 pantolon."""
     im = crop(im); w, h = im.size
     if h % 2:
         p = Image.new("RGBA", (w, h + 1), (0, 0, 0, 0)); p.paste(im); im = p; h += 1
     px = im.load()
-    code = {BODY: "1", GOLD: "2", WKEY: "3", EDGE: "4", BKEY: "4"}
-    ch = {"1": "#", "2": "%", "3": "=", "4": "#"}
+    code = {BODY: "1", GOLD: "2", WKEY: "3", EDGE: "4", BKEY: "4", SKIN: "3", HAIR: "4", COAT: "5", PANT: "6", WOOD: "5", CUSH: "1", LID: "1"}
+    ch = {"1": "#", "2": "%", "3": "=", "4": "#", "5": "#", "6": "#"}
     rows = []
     for y in range(0, h, 2):
         s, cur = "", None

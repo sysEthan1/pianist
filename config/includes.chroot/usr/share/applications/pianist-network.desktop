@@ -2,7 +2,7 @@
 Type=Application
 Name=Ağ / Wi-Fi
 Comment=Kablosuz ağa bağlan
-Exec=lxterminal -t "Ağ" -e nmtui
+Exec=uxterm -T "Ağ" -e nmtui
 Icon=network-wireless
 Terminal=false
 Categories=System;Settings;

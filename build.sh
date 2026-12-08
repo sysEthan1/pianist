@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Pianist ISO derleyici — Debian 13 (trixie) tabanlı, hafif masaüstü
 # Kullanım:  sudo ./build.sh
 # Gereken:   Debian/Ubuntu bir makine, internet, ~10 GB boş alan

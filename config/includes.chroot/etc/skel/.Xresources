@@ -1,0 +1,13 @@
+! Pianist: uxterm görünümü
+UXTerm*faceName: DejaVu Sans Mono
+UXTerm*faceSize: 11
+UXTerm*background: #1e1f26
+UXTerm*foreground: #d8dae0
+UXTerm*cursorColor: #d6aa54
+UXTerm*internalBorder: 8
+UXTerm*scrollBar: false
+UXTerm*saveLines: 4000
+UXTerm*selectToClipboard: true
+UXTerm*termName: xterm-256color
+UXTerm*metaSendsEscape: true
+UXTerm*geometry: 100x30
