@@ -61,3 +61,7 @@ fastfetch
 curl
 ca-certificates
 htop
+
+# --- Panel: simgeler ve ses (ikisi de sadece açıkken RAM kullanır) ---
+papirus-icon-theme
+pavucontrol

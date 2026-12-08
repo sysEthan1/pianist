@@ -63,8 +63,34 @@ done
 cat >> /etc/skel/.bashrc <<'EOB'
 
 # Pianist
-case "$-" in *i*) command -v fastfetch >/dev/null && fastfetch ;; esac
+case "$-" in *i*)
+    if [ "$TERM" = linux ]; then fastfetch -c /etc/xdg/fastfetch/tty.jsonc   # konsol: sade logo
+    else fastfetch; fi ;;
+esac
 EOB
+
+# --- Güç menüsü şifresiz çalışsın ---
+printf '%%sudo ALL=(root) NOPASSWD: /usr/sbin/poweroff, /usr/sbin/reboot\n' > /etc/sudoers.d/pianist-power
+chmod 440 /etc/sudoers.d/pianist-power
+
+# --- Papirus: sadece Papirus ve Papirus-Dark kalsın ---
+rm -rf /usr/share/icons/ePapirus /usr/share/icons/ePapirus-Dark /usr/share/icons/Papirus-Light
+for t in Papirus Papirus-Dark; do gtk-update-icon-cache -q "/usr/share/icons/$t" 2>/dev/null || true; done
+
+# --- Openbox kısayolları (hiç RAM kullanmaz) ---
+mkdir -p /etc/skel/.config/openbox
+cp /etc/xdg/openbox/rc.xml /etc/skel/.config/openbox/rc.xml
+cat > /tmp/kb.xml <<'EOK'
+    <keybind key="C-A-t"><action name="Execute"><command>lxterminal</command></action></keybind>
+    <keybind key="W-e"><action name="Execute"><command>pcmanfm</command></action></keybind>
+    <keybind key="Super_L"><action name="Execute"><command>jgmenu_run</command></action></keybind>
+    <keybind key="XF86AudioRaiseVolume"><action name="Execute"><command>wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+</command></action></keybind>
+    <keybind key="XF86AudioLowerVolume"><action name="Execute"><command>wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-</command></action></keybind>
+    <keybind key="XF86AudioMute"><action name="Execute"><command>wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle</command></action></keybind>
+EOK
+awk '/<\/keyboard>/{while((getline l < "/tmp/kb.xml")>0) print l} {print}' /etc/skel/.config/openbox/rc.xml > /tmp/rc.xml
+mv /tmp/rc.xml /etc/skel/.config/openbox/rc.xml
+rm -f /tmp/kb.xml
 
 # --- Varsayılan uygulama ilişkileri ---
 update-desktop-database /usr/share/applications || true

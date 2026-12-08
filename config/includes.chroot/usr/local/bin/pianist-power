@@ -1,0 +1,7 @@
+#!/bin/sh
+# Paneldeki güç düğmesi: kapat / yeniden başlat / oturumu kapat
+printf '%s\n' \
+  "Kapat,sudo -n /usr/sbin/poweroff,system-shutdown" \
+  "Yeniden başlat,sudo -n /usr/sbin/reboot,system-reboot" \
+  "Oturumu kapat,openbox --exit,system-log-out" |
+  jgmenu --simple --at-pointer

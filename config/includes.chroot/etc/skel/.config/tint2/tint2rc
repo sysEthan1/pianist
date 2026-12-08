@@ -9,7 +9,7 @@ border_width = 0
 background_color = #3a3d4d 100
 border_color = #3a3d4d 0
 
-panel_items = LTSC
+panel_items = LTSBCP
 panel_size = 100% 36
 panel_margin = 0 0
 panel_padding = 4 2 4
@@ -21,11 +21,15 @@ autohide = 0
 
 launcher_padding = 4 2 6
 launcher_icon_size = 24
+launcher_icon_theme = Papirus-Dark
+launcher_icon_theme_override = 1
 launcher_item_app = jgmenu.desktop
 launcher_item_app = pcmanfm.desktop
 launcher_item_app = firefox-esr.desktop
 launcher_item_app = lxterminal.desktop
 launcher_item_app = pianist-network.desktop
+launcher_item_app = org.pulseaudio.pavucontrol.desktop
+launcher_item_app = pavucontrol.desktop
 launcher_item_app = pianist-android.desktop
 
 taskbar_mode = single_desktop
@@ -47,3 +51,19 @@ time1_font = Sans Bold 9
 time2_font = Sans 7
 clock_font_color = #d8dae0 100
 clock_padding = 8 0
+
+# Pil (dizüstü): ayrı program çalıştırmaz, tint2'nin kendi modülü
+battery_padding = 6 0
+bat1_font = Sans Bold 8
+bat2_font = Sans 7
+battery_font_color = #d8dae0 100
+battery_low_status = 10
+battery_hide = 101
+
+# Güç düğmesi
+button = new
+button_icon = system-shutdown
+button_lclick_command = pianist-power
+button_tooltip = Kapat / Yeniden başlat
+button_padding = 8 0
+button_max_icon_size = 22

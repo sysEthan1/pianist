@@ -36,11 +36,23 @@ pur'dan kurmadan önce tarif ekranda gösterilir ve onay istenir, yay'deki PKGBU
 
 ## Logo ve fastfetch
 
-Logo, piyano başında çalan bir piyanistin piksel çizimi. Terminal her açıldığında `fastfetch` bu logoyu sistem bilgileriyle birlikte gösterir. Logo masaüstü duvar kâğıdında da var.
+Logo, kuyruklu piyanonun üstten görünen sade bir silüeti. Pianist Mini'de dik piyano. Terminal her açıldığında `fastfetch` bu logoyu sistem bilgileriyle birlikte gösterir. Logo masaüstü duvar kâğıdında da var.
 
 - Logo dosyaları: `/usr/share/pianist/`
 - fastfetch ayarı: `/etc/xdg/fastfetch/config.jsonc`
-- Logoyu değiştirmek için `logo-kaynak/draw_logo.py` dosyasını düzenleyip yeniden çalıştırmak yeterli.
+- Linux konsolunda (TTY) aynı logonun düz metin hali gösterilir: `/etc/xdg/fastfetch/tty.jsonc`
+- Logoyu değiştirmek için `logo/draw_logo.py` dosyasını düzenleyip yeniden çalıştırmak yeterli.
+
+## Kısayollar
+
+| Tuş | Ne yapar |
+|---|---|
+| `Super` (Windows tuşu) | Uygulama menüsü |
+| `Ctrl+Alt+T` | Terminal |
+| `Super+E` | Dosya yöneticisi |
+| Ses tuşları | Sesi aç, kıs, kapat |
+
+Terminalde `bellek` komutu RAM'i en çok hangi programların kullandığını gösterir.
 
 ## Ne açar?
 

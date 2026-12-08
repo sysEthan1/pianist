@@ -4,8 +4,8 @@
   "logo": {
     "type": "file-raw",
     "source": "/usr/share/pianist/logo.ansi",
-    "width": 52,
-    "height": 27,
+    "width": 22,
+    "height": 15,
     "padding": { "top": 1, "left": 1, "right": 3 }
   },
   "display": {
