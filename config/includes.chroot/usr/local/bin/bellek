@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 sysEthan1 — https://github.com/sysEthan1/pianist
 # bellek — RAM'i ne kullanıyor?
 free -m | awk 'NR==1{printf "%-8s %8s %8s %8s\n","","toplam","kullanilan","bos"} NR==2{printf "%-8s %6s MB %6s MB %6s MB\n","RAM",$2,$3,$7} NR==3{printf "%-8s %6s MB %6s MB\n","Takas",$2,$3}'
 echo

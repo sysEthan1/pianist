@@ -1,5 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 sysEthan1 — https://github.com/sysEthan1/pianist
 # pie — Pianist paket yardımcısı (yay benzeri)
 # Kaynaklar:  apt (Debian deposu) · flatpak (Flathub) · pur (Pianist Kullanıcı Deposu)
 #
@@ -340,7 +341,7 @@ cmd_clean() {
     have flatpak && flatpak uninstall -y --unused --noninteractive
     ok "Temizlendi"
 }
-usage() { sed -n '3,17p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '4,18p' "$0" | sed 's/^# \{0,1\}//'; }
 
 # ---------------------------------------------------------------- argümanlar
 args=()
@@ -362,7 +363,7 @@ case "${1:-}" in
     -Sc|-Scc)      cmd_clean ;;
     -G)            shift; f="$(pur_file "$1")" || die "pur'da yok: $1"; cat "$f" ;;
     -h|--help)     usage ;;
-    -V|--version)  echo "pie $VERSION" ;;
+    -V|--version)  echo "pie $VERSION — Pianist · sysEthan1 · https://github.com/sysEthan1/pianist" ;;
     -*)            die "bilinmeyen seçenek: $1  (yardım: pie -h)" ;;
     *)             cmd_interactive "$@" ;;
 esac

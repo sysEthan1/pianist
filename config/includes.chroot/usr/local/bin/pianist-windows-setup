@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 sysEthan1 — https://github.com/sysEthan1/pianist
 # Windows desteğini (Wine) ilk kullanımda kurar. ISO küçük kalsın diye isteğe bağlı.
 set -e
 [ "$(id -u)" -eq 0 ] || exec sudo "$0" "$@"

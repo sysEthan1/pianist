@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 sysEthan1 — https://github.com/sysEthan1/pianist
 # Pianist: Wine, Flathub, markalama ve kaynak tasarrufu
 set -e
 
@@ -19,7 +20,8 @@ VERSION="1.0"
 ID=pianist
 ID_LIKE=debian
 VERSION_CODENAME=trixie
-HOME_URL="https://example.invalid/pianist"
+HOME_URL="https://github.com/sysEthan1/pianist"
+BUG_REPORT_URL="https://github.com/sysEthan1/pianist/issues"
 EOF
 echo "pianist" > /etc/hostname
 echo "Pianist 1.0 \\n \\l" > /etc/issue

@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 sysEthan1 — https://github.com/sysEthan1/pianist
 """Pianist amblemi: kuyruklu piyanoda çalan bir piyanist (Pianist), dik piyanoda (Pianist Mini).
 Sade, düz renkli piksel çizim. Çıktılar:
   <ad>.png / <ad>-icon.png    büyütülmüş görseller

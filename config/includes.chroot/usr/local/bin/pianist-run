@@ -1,5 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 sysEthan1 — https://github.com/sysEthan1/pianist
 # pianist-run — "her şeyi aç" başlatıcısı
 # .exe .msi .bat .lnk  -> Wine (Windows)
 # .apk                 -> Waydroid (Android)

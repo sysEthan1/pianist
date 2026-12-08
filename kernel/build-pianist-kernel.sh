@@ -1,5 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 sysEthan1 — https://github.com/sysEthan1/pianist
 # Pianist kernel'ini derler: Linux tabanlı, "-pianist" adlı, hafifletilmiş, Android (binder) destekli.
 # Kullanım:  ./build-pianist-kernel.sh            -> her donanımda çalışan genel kernel
 #            LOCALMOD=1 ./build-pianist-kernel.sh -> sadece BU makinenin donanımı (çok daha küçük)

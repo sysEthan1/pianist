@@ -129,9 +129,13 @@ Uygulama tarifleri ayrı bir depoda: [sysEthan1/pur](https://github.com/sysEthan
 
 ## Lisans
 
-- **Kod** (betikler, `pie`, `pianist-run`, derleme ayarları): [GPL-3.0-or-later](LICENSE). Değiştirilmiş sürümler de aynı lisansla, kaynak koduyla birlikte dağıtılmalıdır.
-- **Logo ve görseller** (`logo/`, `branding/`, duvar kâğıdı): [CC BY-SA 4.0](logo/LICENSE).
+**Pianist — sysEthan1 tarafından geliştirildi.** https://github.com/sysEthan1/pianist
+
+- **Kod:** [GPL-3.0-or-later](LICENSE), [NOTICE](NOTICE) dosyasındaki ek şartlarla:
+  - Kodu kullanan, değiştiren ya da dağıtan herkes yukarıdaki atfı korumak zorundadır.
+  - Kaynak dosyalardaki telif hakkı satırları silinemez.
+- **Ad ve logo:** "Pianist", "Pianist Mini" adları ve logolar sysEthan1'e aittir, tüm hakları saklıdır ([logo/LICENSE](logo/LICENSE)). Değiştirilmiş sürümler başka bir adla ve logoyla dağıtılmalıdır. Resmi sürümleri olduğu gibi paylaşmak serbesttir.
 - **ISO'daki Debian paketleri:** her biri kendi lisansıyla gelir. Ayrıntılar sistemde `/usr/share/doc/<paket>/copyright` dosyalarında.
-- **pur tarifleri:** ayrı depoda, [0BSD](https://github.com/sysEthan1/pur/blob/main/LICENSE) lisanslı.
+- **pur tarifleri:** ayrı depoda, 0BSD lisanslı.
 
 Telif hakkı (C) 2026 sysEthan1

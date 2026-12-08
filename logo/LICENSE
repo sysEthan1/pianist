@@ -1,16 +1,22 @@
 Pianist logoları ve görselleri
-Telif hakkı (C) 2026 sysEthan1
+Telif hakkı (C) 2026 sysEthan1. Tüm hakları saklıdır.
 
 Bu klasördeki görseller ile branding/ klasöründeki ve sistemin
-/usr/share/pianist/ dizinindeki logo, duvar kâğıdı ve açılış ekranı görselleri
-Creative Commons Atıf-AynıLisanslaPaylaş 4.0 Uluslararası (CC BY-SA 4.0)
-lisansı ile lisanslanmıştır.
+/usr/share/pianist/ dizinindeki logo, duvar kâğıdı ve açılış ekranı
+görselleri sysEthan1'e aittir.
 
-Lisans metni: https://creativecommons.org/licenses/by-sa/4.0/legalcode.tr
+İzin verilenler:
+  - Değiştirilmemiş resmi Pianist sürümlerini, içindeki logolarla birlikte
+    paylaşmak.
+  - Pianist'ten söz eden yazı, video ve incelemelerde logoyu değiştirmeden
+    kullanmak.
 
-Özetle: görselleri kopyalayabilir, değiştirebilir ve paylaşabilirsiniz;
-"Pianist" projesine atıf yapmanız ve değiştirdiğiniz görselleri aynı
-lisansla paylaşmanız gerekir.
+İzin verilmeyenler (yazılı izin olmadan):
+  - Logoyu değiştirmek ya da başka bir proje için kullanmak.
+  - Değiştirilmiş bir sürümü Pianist logosuyla dağıtmak.
 
-logo/draw_logo.py betiği, projenin geri kalanı gibi GPL-3.0-or-later
-lisanslıdır (bkz. ../LICENSE).
+İzin için: https://github.com/sysEthan1/pianist/issues
+
+Not: logo/draw_logo.py betiği kod olduğu için GPL-3.0-or-later
+lisanslıdır (bkz. ../LICENSE ve ../NOTICE); ama ürettiği görseller
+yukarıdaki şartlara tabidir.

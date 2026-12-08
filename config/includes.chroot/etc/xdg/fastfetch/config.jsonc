@@ -17,6 +17,7 @@
     "os", "kernel", "uptime", "packages", "shell",
     "display", "wm", "terminal",
     "cpu", "gpu", "memory", "swap", "disk",
+    { "type": "custom", "key": "Yapımcı", "format": "sysEthan1 · github.com/sysEthan1/pianist" },
     "break", "colors"
   ]
 }

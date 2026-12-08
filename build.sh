@@ -1,5 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 sysEthan1 — https://github.com/sysEthan1/pianist
 # Pianist ISO derleyici — Debian 13 (trixie) tabanlı, hafif masaüstü
 # Kullanım:  sudo ./build.sh
 # Gereken:   Debian/Ubuntu bir makine, internet, ~10 GB boş alan

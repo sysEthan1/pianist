@@ -3,3 +3,4 @@ NAME="Pianist Mini"
 VERSION_ID="1.0"
 ID=pianist-mini
 ID_LIKE=pianist
+HOME_URL="https://github.com/sysEthan1/pianist"

@@ -1,0 +1,32 @@
+Pianist
+Telif hakkı (C) 2026 sysEthan1 — https://github.com/sysEthan1/pianist
+
+Bu program GNU Genel Kamu Lisansı sürüm 3 veya (tercihinize göre) daha
+sonraki bir sürümü (GPL-3.0-or-later) ile lisanslanmıştır; bkz. LICENSE.
+
+GPL-3.0'ın 7. bölümü uyarınca EK ŞARTLAR
+=========================================
+
+7(b) Atıf zorunluluğu
+  Bu programı veya bir kısmını kullanan, değiştiren ya da dağıtan herkes,
+  dağıttığı çalışmada aşağıdaki atfı açıkça görünür şekilde korumalıdır
+  (README dosyasında ve varsa "Hakkında" ekranında ya da fastfetch
+  çıktısında):
+
+      Pianist — sysEthan1 tarafından geliştirildi
+      https://github.com/sysEthan1/pianist
+
+  Kaynak dosyaların başındaki telif hakkı satırları silinemez.
+
+7(e) Ad ve logo
+  "Pianist" ve "Pianist Mini" adları ile Pianist logoları sysEthan1'e
+  aittir. Bu lisans, bu ad ve logoları kullanma hakkı vermez.
+  Değiştirilmiş sürümler farklı bir adla ve farklı bir logoyla
+  dağıtılmalıdır; ancak "Pianist tabanlıdır" gibi doğru bir ifadeyle
+  kaynağa atıf yapılabilir. Değiştirilmemiş resmi sürümlerin aynen
+  paylaşılması serbesttir.
+
+İzin almak için: https://github.com/sysEthan1/pianist/issues
+
+ISO'daki Debian paketleri bu dosyanın kapsamında değildir; her biri kendi
+lisansıyla gelir (sistemde /usr/share/doc/<paket>/copyright).
