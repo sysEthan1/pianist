@@ -78,3 +78,37 @@ jobs:
           gh release create "${GITHUB_REF_NAME}" pianist-amd64.iso pianist-amd64.iso.sha256 \
             --title "Pianist ${GITHUB_REF_NAME}" \
             --notes "Pianist ${GITHUB_REF_NAME} — Debian 13 tabanlı hafif masaüstü. Kurulum: README."
+
+  # ISO'yu sanal makinede açıp ekran görüntüsü alır, "screenshots" dalına koyar.
+  screenshot:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: pianist-amd64-iso
+
+      - name: QEMU kur, KVM'i aç
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm || true
+          sudo apt-get update -q && sudo apt-get install -y -q qemu-system-x86 python3-pil
+
+      - name: Ekran görüntüleri
+        run: python3 tests/screenshot.py pianist-amd64.iso shots
+
+      - name: screenshots dalına gönder
+        if: always()
+        run: |
+          [ -d shots ] || exit 0
+          cd shots
+          git init -q -b screenshots
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
+              commit -q --allow-empty -m "Ekran görüntüleri: ${GITHUB_SHA::7}" || true
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
+              commit -q --amend -m "Ekran görüntüleri: ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" screenshots
