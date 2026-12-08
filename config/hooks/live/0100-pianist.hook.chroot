@@ -27,6 +27,12 @@ echo "Pianist 1.0 \\n \\l" > /etc/issue
 cat > /etc/dpkg/dpkg.cfg.d/01-pianist-nodoc <<'EOD'
 path-exclude /usr/share/doc/*
 path-include /usr/share/doc/*/copyright
+# live-build ISO'yu hazırlarken bu araçların belgelerini kopyalıyor
+path-include /usr/share/doc/loadlin/*
+path-include /usr/share/doc/syslinux*
+path-include /usr/share/doc/isolinux/*
+path-include /usr/share/doc/grub*
+path-include /usr/share/doc/memtest86+/*
 path-exclude /usr/share/man/*
 path-exclude /usr/share/info/*
 path-exclude /usr/share/locale/*
@@ -34,7 +40,9 @@ path-include /usr/share/locale/tr/*
 path-include /usr/share/locale/en*/*
 path-include /usr/share/locale/locale.alias
 EOD
-find /usr/share/doc -type f ! -name copyright -delete 2>/dev/null || true
+find /usr/share/doc -mindepth 1 -maxdepth 1 -type d \
+    ! -name 'loadlin' ! -name 'syslinux*' ! -name 'isolinux' ! -name 'grub*' ! -name 'memtest86+' \
+    -exec find {} -type f ! -name copyright -delete \; 2>/dev/null || true
 rm -rf /usr/share/man/* /usr/share/info/*
 find /usr/share/locale -mindepth 1 -maxdepth 1 ! -name 'tr' ! -name 'en*' ! -name locale.alias -exec rm -rf {} + 2>/dev/null || true
 
