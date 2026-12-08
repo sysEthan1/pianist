@@ -1,0 +1,4 @@
+# RAM'in yarısını sıkıştırılmış takas alanı olarak kullan (düşük RAM'li makinelerde büyük fark yaratır)
+ALGO=zstd
+PERCENT=50
+PRIORITY=100

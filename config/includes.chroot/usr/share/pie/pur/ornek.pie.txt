@@ -1,0 +1,14 @@
+# Yeni bir pur tarifi nasıl yazılır  (dosya adı: <paket>.pie)
+pkgname=paketadi                 # dosya adıyla aynı olmalı
+pkgdesc="Kısa açıklama"          # aramada görünür
+pkgtype=deb                      # deb  ya da  appimage
+arch="amd64 arm64"               # desteklenen mimariler ($ARCH ile eşleşir)
+
+# İndirme adresini yazdıran fonksiyon. Adres değişince 'pie' güncelleme yapar.
+pkgurl() {
+    gh_latest sahip/depo "paket_.*_${ARCH}\.deb$"   # GitHub'daki son sürüm
+    # ya da sabit adres:  echo "https://ornek.com/paket_1.0_amd64.deb"
+}
+
+# İsteğe bağlı: kurulumdan sonra çalışacak ek adımlar
+# post_install() { ... }

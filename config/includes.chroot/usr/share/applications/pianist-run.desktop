@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Pianist ile Aç
+Comment=Windows, Android, AppImage, Flatpak ve Debian paketlerini açar
+Exec=pianist-run %f
+Icon=system-run
+Terminal=false
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/x-msi;application/x-ms-shortcut;application/x-bat;application/vnd.appimage;application/x-iso9660-appimage;application/vnd.flatpak.ref;application/vnd.flatpak;application/vnd.debian.binary-package;application/vnd.android.package-archive;application/x-java-archive;

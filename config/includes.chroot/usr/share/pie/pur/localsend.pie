@@ -1,0 +1,5 @@
+pkgname=localsend
+pkgdesc="Yerel ağda telefon ve bilgisayar arasında dosya gönderme (AirDrop benzeri)"
+pkgtype=appimage
+arch="amd64"
+pkgurl() { gh_latest localsend/localsend "linux-x86-64\.AppImage$"; }

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Android desteğini (Waydroid) ilk kullanımda kurar — ISO küçük kalsın diye isteğe bağlı.
+set -e
+[ "$(id -u)" -eq 0 ] || { echo "sudo ile çalıştırın"; exit 1; }
+
+apt-get update
+apt-get install -y --no-install-recommends curl ca-certificates weston
+curl -fsSL https://repo.waydro.id | bash
+apt-get install -y waydroid
+waydroid init
+systemctl enable --now waydroid-container
+echo "Android hazır. Menüden 'Android' ile açabilirsiniz."

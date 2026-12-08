@@ -1,0 +1,46 @@
+#!/bin/sh
+# pianist-run — "her şeyi aç" başlatıcısı
+# .exe .msi .bat .lnk  -> Wine (Windows)
+# .apk                 -> Waydroid (Android)
+# .AppImage            -> doğrudan
+# .flatpak/.flatpakref -> Flatpak
+# .deb                 -> apt
+# .jar                 -> Java
+# diğer                -> xdg-open
+
+hata() { xmessage -center "Pianist: $1" 2>/dev/null || echo "Pianist: $1" >&2; exit 1; }
+
+[ -n "$1" ] || hata "Kullanım: pianist-run <dosya>"
+f="$(readlink -f "$1")"
+[ -e "$f" ] || hata "Dosya bulunamadı: $1"
+
+ext="$(printf '%s' "${f##*.}" | tr '[:upper:]' '[:lower:]')"
+
+case "$ext" in
+    exe|lnk)
+        exec wine start /unix "$f" ;;
+    msi)
+        exec wine msiexec /i "$f" ;;
+    bat|cmd)
+        exec wine cmd /c "$f" ;;
+    appimage)
+        chmod +x "$f"
+        exec "$f" ;;
+    flatpakref)
+        exec lxterminal -e flatpak install --user -y --from "$f" ;;
+    flatpak)
+        exec lxterminal -e flatpak install --user -y --bundle "$f" ;;
+    deb)
+        exec lxterminal -e sudo apt-get install -y "$f" ;;
+    apk)
+        if ! command -v waydroid >/dev/null; then
+            exec lxterminal -e sh -c "sudo pianist-android-setup && waydroid app install '$f'; read -p 'Enter ile kapatın' x"
+        fi
+        pianist-android >/dev/null 2>&1 &
+        sleep 8
+        exec waydroid app install "$f" ;;
+    jar)
+        exec java -jar "$f" ;;
+    *)
+        exec xdg-open "$f" ;;
+esac

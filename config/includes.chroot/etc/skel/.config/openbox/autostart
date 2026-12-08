@@ -1,0 +1,6 @@
+setxkbmap tr &
+xsetroot -solid "#1e1f26" &
+pcmanfm --desktop &
+tint2 &
+nm-applet &
+lxpolkit &

@@ -1,0 +1,48 @@
+# Pianist alt panel
+rounded = 0
+border_width = 0
+background_color = #1e1f26 100
+border_color = #1e1f26 0
+
+rounded = 4
+border_width = 0
+background_color = #3a3d4d 100
+border_color = #3a3d4d 0
+
+panel_items = LTSC
+panel_size = 100% 36
+panel_margin = 0 0
+panel_padding = 4 2 4
+panel_background_id = 1
+panel_position = bottom center horizontal
+panel_layer = top
+wm_menu = 1
+autohide = 0
+
+launcher_padding = 4 2 6
+launcher_icon_size = 24
+launcher_item_app = jgmenu.desktop
+launcher_item_app = pcmanfm.desktop
+launcher_item_app = firefox-esr.desktop
+launcher_item_app = lxterminal.desktop
+launcher_item_app = pianist-android.desktop
+
+taskbar_mode = single_desktop
+taskbar_padding = 4 2 4
+task_text = 1
+task_icon = 1
+task_centered = 0
+task_maximum_size = 180 32
+task_padding = 6 2 6
+task_font_color = #d8dae0 100
+task_active_background_id = 2
+
+systray_padding = 4 2 4
+systray_icon_size = 20
+
+time1_format = %H:%M
+time2_format = %d.%m.%Y
+time1_font = Sans Bold 9
+time2_font = Sans 7
+clock_font_color = #d8dae0 100
+clock_padding = 8 0

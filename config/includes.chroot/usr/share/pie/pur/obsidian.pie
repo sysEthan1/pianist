@@ -1,0 +1,5 @@
+pkgname=obsidian
+pkgdesc="Markdown tabanlı not alma uygulaması"
+pkgtype=deb
+arch="amd64"
+pkgurl() { gh_latest obsidianmd/obsidian-releases "obsidian_.*_amd64\.deb$"; }

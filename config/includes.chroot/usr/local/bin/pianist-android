@@ -1,0 +1,9 @@
+#!/bin/sh
+# Waydroid'i X11 masaüstünün içinde bir Weston penceresinde çalıştırır
+command -v waydroid >/dev/null || exec lxterminal -e sudo pianist-android-setup
+SOCK=wayland-pianist
+pgrep -f "weston.*$SOCK" >/dev/null || {
+    weston --backend=x11-backend.so --socket=$SOCK --width=1280 --height=720 &
+    sleep 2
+}
+WAYLAND_DISPLAY=$SOCK exec waydroid show-full-ui

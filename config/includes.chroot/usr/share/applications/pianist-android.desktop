@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Android
+Comment=Android uygulamalarını çalıştır (Waydroid)
+Exec=pianist-android
+Icon=phone
+Terminal=false
+Categories=System;

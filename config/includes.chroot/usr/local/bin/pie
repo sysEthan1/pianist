@@ -1,0 +1,367 @@
+#!/bin/bash
+# pie — Pianist paket yardımcısı (yay benzeri)
+# Kaynaklar:  apt (Debian deposu) · flatpak (Flathub) · pur (Pianist Kullanıcı Deposu)
+#
+#   pie                  her şeyi güncelle
+#   pie <kelime>         ara, numarayla seçip kur
+#   pie -S  <paket..>    kur          (önce apt, yoksa pur, yoksa flatpak)
+#   pie -Ss <kelime>     ara
+#   pie -Si <paket>      paket bilgisi
+#   pie -R  <paket..>    kaldır
+#   pie -Syu             her şeyi güncelle
+#   pie -Sy              paket listelerini yenile
+#   pie -Q               kurulu paketler (pur + flatpak; -Qa: apt dahil)
+#   pie -Sc              önbellek ve gereksiz paketleri temizle
+#   pie -G  <paket>      pur tarifini göster
+#   kaynak belirtmek için:  apt/firefox-esr  flatpak/org.gimp.GIMP  pur/vscodium
+set -o pipefail
+
+VERSION=0.1
+CONF="${PIE_CONF:-/etc/pie.conf}"
+PUR_URL="https://codeload.github.com/sysEthan1/pur/tar.gz/refs/heads/main"
+PUR_LOCAL=/usr/share/pie/pur          # ISO ile gelen tarifler
+STATE=/var/lib/pie
+NOCONFIRM=0
+[ -r "$CONF" ] && . "$CONF"
+PUR_DIR="$STATE/pur"
+DB="$STATE/installed"
+ARCH="$(dpkg --print-architecture 2>/dev/null || echo amd64)"
+
+# ---------------------------------------------------------------- yardımcılar
+if [ -t 1 ]; then
+    B=$'\e[1m'; R=$'\e[0m'; RED=$'\e[31m'; GRN=$'\e[32m'; YEL=$'\e[33m'
+    BLU=$'\e[34m'; MAG=$'\e[35m'; CYN=$'\e[36m'; GRY=$'\e[90m'
+fi
+msg()  { printf '%s::%s %s%s\n' "$BLU$B" "$R$B" "$*" "$R"; }
+ok()   { printf '%s==>%s %s\n' "$GRN$B" "$R" "$*"; }
+warn() { printf '%s==> UYARI:%s %s\n' "$YEL$B" "$R" "$*" >&2; }
+die()  { printf '%s==> HATA:%s %s\n' "$RED$B" "$R" "$*" >&2; exit 1; }
+have() { command -v "$1" >/dev/null 2>&1; }
+
+root() {   # root olarak çalıştır
+    if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi
+}
+ask() {    # ask "soru" -> E/h
+    [ "$NOCONFIRM" = 1 ] && return 0
+    local a; read -r -p "$B$1 [E/h] $R" a
+    case "$a" in ""|e|E|y|Y|evet) return 0;; *) return 1;; esac
+}
+tag() {    # kaynak etiketi renkli
+    case "$1" in
+        apt) printf '%sapt%s' "$CYN$B" "$R";;
+        flatpak) printf '%sflatpak%s' "$MAG$B" "$R";;
+        pur) printf '%spur%s' "$YEL$B" "$R";;
+    esac
+}
+split() {  # "apt/foo" -> SRC=apt NAME=foo ; "foo" -> SRC="" NAME=foo
+    case "$1" in
+        apt/*|flatpak/*|pur/*) SRC="${1%%/*}"; NAME="${1#*/}";;
+        *) SRC=""; NAME="$1";;
+    esac
+}
+
+# ---------------------------------------------------------------- apt
+apt_has()       { apt-cache show "$1" >/dev/null 2>&1; }
+apt_installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q "install ok installed"; }
+apt_search() {
+    apt-cache search -- "$@" 2>/dev/null | head -n "${PIE_LIMIT:-25}" | while IFS= read -r line; do
+        local n="${line%% - *}" d="${line#* - }" v
+        v="$(apt-cache policy "$n" 2>/dev/null | awk '/Candidate:/{print $2; exit}')"
+        printf 'apt\t%s\t%s\t%s\n' "$n" "$v" "$d"
+    done
+}
+apt_install() { root apt-get install -y --no-install-recommends "$@"; }
+apt_remove()  { root apt-get remove -y "$@" && root apt-get autoremove -y; }
+
+# ---------------------------------------------------------------- flatpak
+fp_installed() { have flatpak && flatpak info "$1" >/dev/null 2>&1; }
+fp_search() {
+    have flatpak || return 0
+    flatpak search --columns=application,version,name,description -- "$*" 2>/dev/null |
+        grep -v '^No matches' | head -n "${PIE_LIMIT:-25}" |
+        awk -F'\t' 'NF>=3 {printf "flatpak\t%s\t%s\t%s — %s\n",$1,$2,$3,$4}'
+}
+fp_find() {   # tam uygulama kimliğini bul: "gimp" -> org.gimp.GIMP
+    have flatpak || return 1
+    flatpak search --columns=application -- "$1" 2>/dev/null |
+        awk -v q="$1" 'BEGIN{q=tolower(q)} {a=tolower($1); n=split(a,p,"."); if (a==q || p[n]==q) {print $1; exit}}'
+}
+fp_install() {
+    flatpak remotes --columns=name 2>/dev/null | grep -qx flathub ||
+        root flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    flatpak install -y --noninteractive flathub "$@"
+}
+fp_remove()  { flatpak uninstall -y --noninteractive "$@" && flatpak uninstall -y --unused --noninteractive; }
+
+# ---------------------------------------------------------------- pur (Pianist Kullanıcı Deposu)
+# Tarif biçimi (pur/<ad>.pie):
+#   pkgname=ad   pkgdesc="..."   pkgtype=deb|appimage   arch="amd64 arm64"
+#   pkgurl() { ...indirme adresini yazdırır... }
+#   ek adım gerekirse: post_install() { ... }
+pur_dirs() { for d in "$PUR_DIR" "$PUR_LOCAL"; do [ -d "$d" ] && echo "$d"; done; }
+pur_file() {
+    local d; for d in $(pur_dirs); do [ -f "$d/$1.pie" ] && { echo "$d/$1.pie"; return 0; }; done
+    return 1
+}
+pur_load() {  # tarifi alt kabukta değil bu kabukta yükler
+    unset pkgname pkgdesc pkgtype arch; unset -f pkgurl post_install 2>/dev/null
+    # shellcheck disable=SC1090
+    . "$1"
+}
+gh_latest() { # gh_latest sahip/depo 'regex' -> son sürümdeki uygun dosyanın adresi
+    curl -fsSL "https://api.github.com/repos/$1/releases/latest" |
+        grep -o '"browser_download_url": *"[^"]*"' | cut -d'"' -f4 | grep -E "$2" | head -n1
+}
+pur_installed() { [ -f "$DB" ] && grep -q "^$1	" "$DB"; }
+pur_search() {
+    local d f q; q="$(printf '%s' "$*" | tr '[:upper:]' '[:lower:]')"
+    for d in $(pur_dirs); do
+        for f in "$d"/*.pie; do
+            [ -e "$f" ] || continue
+            local n desc
+            n="$(basename "$f" .pie)"
+            desc="$(sed -n 's/^pkgdesc="\(.*\)"/\1/p' "$f" | head -n1)"
+            case "$(printf '%s %s' "$n" "$desc" | tr '[:upper:]' '[:lower:]')" in
+                *"$q"*) printf 'pur\t%s\t%s\t%s\n' "$n" "son" "$desc";;
+            esac
+        done
+    done | sort -u -t$'\t' -k2,2
+}
+pur_sync() {
+    have curl || { warn "curl yok, pur güncellenemedi"; return; }
+    msg "pur deposu güncelleniyor"
+    local tmp; tmp="$(mktemp -d)"
+    if curl -fsSL "$PUR_URL" | tar -xz -C "$tmp" 2>/dev/null; then
+        root mkdir -p "$PUR_DIR"
+        root find "$PUR_DIR" -name '*.pie' -delete
+        root cp "$tmp"/*/*.pie "$PUR_DIR"/ 2>/dev/null || true
+        ok "pur: $(ls "$PUR_DIR" 2>/dev/null | wc -l) tarif"
+    else
+        warn "pur deposuna ulaşılamadı, yerel tarifler kullanılacak"
+    fi
+    rm -rf "$tmp"
+}
+pur_install() {
+    local name="$1" f url file tmp
+    f="$(pur_file "$name")" || die "pur'da yok: $name"
+    pur_load "$f"
+    case " ${arch:-amd64 arm64} " in *" $ARCH "*) ;; *) die "$name bu mimaride ($ARCH) yok";; esac
+    if [ "$NOCONFIRM" != 1 ]; then
+        msg "Tarif: $f"
+        printf '%s' "$GRY"; cat "$f"; printf '%s\n' "$R"
+        ask "Tarifi gözden geçirdiniz, devam edilsin mi?" || return 1
+    fi
+    url="$(pkgurl)" ; [ -n "$url" ] || die "$name için indirme adresi bulunamadı"
+    tmp="$(mktemp -d)"; file="$tmp/$(basename "${url%%\?*}")"
+    msg "İndiriliyor: $url"
+    curl -fL --progress-bar -o "$file" "$url" || { rm -rf "$tmp"; die "indirme başarısız"; }
+    local debpkg=-
+    case "$pkgtype" in
+        deb)
+            chmod 644 "$file"
+            debpkg="$(dpkg-deb -f "$file" Package)"
+            root apt-get install -y "$file" || { rm -rf "$tmp"; die "kurulum başarısız"; } ;;
+        appimage)
+            root install -Dm755 "$file" "/opt/pie/$name/$name.AppImage"
+            root ln -sf "/opt/pie/$name/$name.AppImage" "/usr/local/bin/$name"
+            printf '[Desktop Entry]\nType=Application\nName=%s\nComment=%s\nExec=/opt/pie/%s/%s.AppImage\nIcon=application-x-executable\nCategories=Utility;\n' \
+                "$name" "$pkgdesc" "$name" "$name" | root tee "/usr/share/applications/pie-$name.desktop" >/dev/null ;;
+        *) rm -rf "$tmp"; die "bilinmeyen tür: $pkgtype" ;;
+    esac
+    declare -F post_install >/dev/null && post_install
+    root mkdir -p "$STATE"; root touch "$DB"
+    root sed -i "/^$name	/d" "$DB"
+    printf '%s\t%s\t%s\t%s\n' "$name" "$pkgtype" "$url" "$debpkg" | root tee -a "$DB" >/dev/null
+    rm -rf "$tmp"
+    ok "$name kuruldu"
+}
+pur_remove() {
+    local name="$1" type debpkg
+    IFS=$'\t' read -r _ type _ debpkg < <(awk -F'\t' -v n="$name" '$1==n' "$DB")
+    case "$type" in
+        deb) apt_remove "${debpkg:-$name}" ;;
+        appimage) root rm -rf "/opt/pie/$name" "/usr/local/bin/$name" "/usr/share/applications/pie-$name.desktop" ;;
+    esac
+    root sed -i "/^$name	/d" "$DB"
+    ok "$name kaldırıldı"
+}
+pur_upgrade() {
+    [ -s "$DB" ] || return 0
+    msg "pur paketleri kontrol ediliyor"
+    local name type old new f
+    while IFS=$'\t' read -r name type old _; do
+        f="$(pur_file "$name")" || { warn "$name tarifi artık yok"; continue; }
+        pur_load "$f"
+        new="$(pkgurl)"
+        if [ -n "$new" ] && [ "$new" != "$old" ]; then
+            ok "$name güncelleniyor"
+            NOCONFIRM=1 pur_install "$name"
+        fi
+    done < <(cat "$DB")
+}
+
+# ---------------------------------------------------------------- komutlar
+search_all() {   # çıktı: kaynak \t ad \t sürüm \t açıklama  (en alakalı ilk sırada)
+    { apt_search "$@"; pur_search "$@"; fp_search "$@"; } |
+    awk -F'\t' -v q="$*" '
+        BEGIN { q = tolower(q) }
+        {
+            n = tolower($2); k = split(n, p, "."); last = p[k]
+            if (n == q || last == q)              s = 0   # tam eşleşme
+            else if (index(n, q) == 1 || index(last, q) == 1) s = 1   # adla başlıyor
+            else if (index(n, q))                 s = 2   # adda geçiyor
+            else                                  s = 3   # sadece açıklamada
+            o = ($1 == "apt") ? 0 : ($1 == "pur") ? 1 : 2
+            printf "%d%d%05d\t%s\n", s, o, NR, $0
+        }' | sort | cut -f2-
+}
+print_results() {   # numaralı, yay gibi en iyisi en altta
+    local n="$1" i=0 src name ver desc mark
+    mapfile -t ROWS
+    for ((i=${#ROWS[@]}-1; i>=0; i--)); do
+        IFS=$'\t' read -r src name ver desc <<<"${ROWS[$i]}"
+        mark=""
+        case "$src" in
+            apt) apt_installed "$name" && mark=" ${GRN}[kurulu]$R";;
+            flatpak) fp_installed "$name" && mark=" ${GRN}[kurulu]$R";;
+            pur) pur_installed "$name" && mark=" ${GRN}[kurulu]$R";;
+        esac
+        [ "$n" = 1 ] && printf '%s%d%s ' "$MAG$B" "$((i+1))" "$R"
+        printf '%s/%s%s%s %s%s%s%s\n    %s\n' "$(tag "$src")" "$B" "$name" "$R" "$GRN" "$ver" "$R" "$mark" "$desc"
+    done
+}
+cmd_search() {
+    [ $# -gt 0 ] || die "aranacak kelime verin"
+    search_all "$@" | print_results 0
+}
+cmd_interactive() {
+    local results; mapfile -t results < <(search_all "$@")
+    [ ${#results[@]} -gt 0 ] || die "sonuç yok: $*"
+    printf '%s\n' "${results[@]}" | print_results 1
+    local sel pick=() tok a b i
+    read -r -p "$GRN$B==>$R Kurulacak paketler (ör: 1 2 3, 1-3): " sel
+    [ -n "$sel" ] || exit 0
+    for tok in ${sel//,/ }; do
+        if [[ "$tok" =~ ^([0-9]+)-([0-9]+)$ ]]; then
+            a=${BASH_REMATCH[1]}; b=${BASH_REMATCH[2]}
+            for ((i=a; i<=b; i++)); do pick+=("$i"); done
+        elif [[ "$tok" =~ ^[0-9]+$ ]]; then pick+=("$tok")
+        else die "geçersiz seçim: $tok"; fi
+    done
+    local targets=() src name
+    for i in "${pick[@]}"; do
+        [ "$i" -ge 1 ] && [ "$i" -le ${#results[@]} ] || die "geçersiz numara: $i"
+        IFS=$'\t' read -r src name _ <<<"${results[$((i-1))]}"
+        targets+=("$src/$name")
+    done
+    cmd_install "${targets[@]}"
+}
+cmd_install() {
+    [ $# -gt 0 ] || die "kurulacak paket verin"
+    local apts=() fps=() purs=() p id
+    for p in "$@"; do
+        split "$p"
+        case "$SRC" in
+            apt) apts+=("$NAME");;
+            flatpak) fps+=("$NAME");;
+            pur) purs+=("$NAME");;
+            "")
+                if apt_has "$NAME"; then apts+=("$NAME")
+                elif pur_file "$NAME" >/dev/null; then purs+=("$NAME")
+                elif id="$(fp_find "$NAME")" && [ -n "$id" ]; then fps+=("$id")
+                else die "hiçbir kaynakta bulunamadı: $NAME  (deneyin: pie $NAME)"; fi;;
+        esac
+    done
+    msg "Kurulacaklar:"
+    for p in "${apts[@]}"; do echo "  $(tag apt)/$p"; done
+    for p in "${purs[@]}"; do echo "  $(tag pur)/$p"; done
+    for p in "${fps[@]}";  do echo "  $(tag flatpak)/$p"; done
+    ask "Devam edilsin mi?" || exit 1
+    [ ${#apts[@]} -gt 0 ] && { apt_install "${apts[@]}" || die "apt kurulumu başarısız"; }
+    for p in "${purs[@]}"; do pur_install "$p"; done
+    [ ${#fps[@]} -gt 0 ] && { fp_install "${fps[@]}" || die "flatpak kurulumu başarısız"; }
+    ok "Tamamlandı"
+}
+cmd_remove() {
+    [ $# -gt 0 ] || die "kaldırılacak paket verin"
+    local p
+    for p in "$@"; do
+        split "$p"
+        case "$SRC" in
+            apt) apt_remove "$NAME";;
+            flatpak) fp_remove "$NAME";;
+            pur) pur_remove "$NAME";;
+            "")
+                if pur_installed "$NAME"; then pur_remove "$NAME"
+                elif apt_installed "$NAME"; then apt_remove "$NAME"
+                elif fp_installed "$NAME"; then fp_remove "$NAME"
+                elif id="$(have flatpak && flatpak list --app --columns=application | grep -ix "[a-z0-9.]*\.$NAME" | head -n1)" && [ -n "$id" ]; then fp_remove "$id"
+                else die "kurulu değil: $NAME"; fi;;
+        esac
+    done
+}
+cmd_refresh() {
+    msg "apt listeleri yenileniyor"; root apt-get update -q
+    pur_sync
+    have flatpak && { msg "flatpak listeleri yenileniyor"; flatpak update --appstream >/dev/null 2>&1; }
+}
+cmd_upgrade() {
+    cmd_refresh
+    msg "Sistem güncelleniyor (apt)"
+    if [ "$NOCONFIRM" = 1 ]; then root apt-get full-upgrade -y; else root apt-get full-upgrade; fi
+    pur_upgrade
+    have flatpak && { msg "Flatpak uygulamaları güncelleniyor"; flatpak update -y --noninteractive; }
+    ok "Sistem güncel"
+}
+cmd_query() {
+    local all="$1"
+    if [ "$all" = 1 ]; then
+        dpkg-query -W -f='${binary:Package}\t${Version}\n' | while IFS=$'\t' read -r n v; do
+            printf '%s/%s %s%s%s\n' "$(tag apt)" "$n" "$GRN" "$v" "$R"; done
+    fi
+    [ -s "$DB" ] && while IFS=$'\t' read -r n t _ _; do
+        printf '%s/%s %s(%s)%s\n' "$(tag pur)" "$n" "$GRY" "$t" "$R"; done < "$DB"
+    have flatpak && flatpak list --app --columns=application,version 2>/dev/null |
+        while IFS=$'\t' read -r n v; do printf '%s/%s %s%s%s\n' "$(tag flatpak)" "$n" "$GRN" "$v" "$R"; done
+    [ "$all" = 1 ] || printf '%s(apt paketleri için: pie -Qa)%s\n' "$GRY" "$R"
+}
+cmd_info() {
+    split "$1"
+    if { [ -z "$SRC" ] || [ "$SRC" = apt ]; } && apt_has "$NAME"; then apt-cache show "$NAME" | awk '/^$/{exit} {print}'
+    elif { [ -z "$SRC" ] || [ "$SRC" = pur ]; } && pur_file "$NAME" >/dev/null; then cat "$(pur_file "$NAME")"
+    elif have flatpak; then flatpak remote-info flathub "$NAME" 2>/dev/null || flatpak search "$NAME"
+    else die "bulunamadı: $1"; fi
+}
+cmd_clean() {
+    msg "Gereksiz paketler ve önbellek temizleniyor"
+    root apt-get autoremove -y
+    root apt-get clean
+    have flatpak && flatpak uninstall -y --unused --noninteractive
+    ok "Temizlendi"
+}
+usage() { sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; }
+
+# ---------------------------------------------------------------- argümanlar
+args=()
+for a in "$@"; do
+    case "$a" in --noconfirm|-y) NOCONFIRM=1;; *) args+=("$a");; esac
+done
+set -- "${args[@]}"
+
+case "${1:-}" in
+    "")            cmd_upgrade ;;
+    -Syu|-Suy|-Su|-U) cmd_upgrade ;;
+    -Sy)           cmd_refresh ;;
+    -Ss)           shift; cmd_search "$@" ;;
+    -Si)           shift; cmd_info "$1" ;;
+    -S)            shift; cmd_install "$@" ;;
+    -R|-Rs|-Rns)   shift; cmd_remove "$@" ;;
+    -Q)            cmd_query 0 ;;
+    -Qa)           cmd_query 1 ;;
+    -Sc|-Scc)      cmd_clean ;;
+    -G)            shift; f="$(pur_file "$1")" || die "pur'da yok: $1"; cat "$f" ;;
+    -h|--help)     usage ;;
+    -V|--version)  echo "pie $VERSION" ;;
+    -*)            die "bilinmeyen seçenek: $1  (yardım: pie -h)" ;;
+    *)             cmd_interactive "$@" ;;
+esac

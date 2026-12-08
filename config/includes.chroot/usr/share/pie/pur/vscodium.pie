@@ -1,0 +1,5 @@
+pkgname=vscodium
+pkgdesc="VS Code'un telemetrisiz, açık kaynak derlemesi (kod editörü)"
+pkgtype=deb
+arch="amd64 arm64"
+pkgurl() { gh_latest VSCodium/vscodium "codium_.*_${ARCH}\.deb$"; }

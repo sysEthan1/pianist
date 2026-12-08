@@ -1,0 +1,47 @@
+#!/bin/sh
+# Pianist: Wine, Flathub, markalama ve kaynak tasarrufu
+set -e
+
+# --- Windows uygulamaları: Wine (32 + 64 bit) ---
+dpkg --add-architecture i386
+apt-get update
+apt-get install -y --no-install-recommends wine wine64 wine32:i386 winbind \
+  || apt-get install -y --no-install-recommends wine wine32:i386 winbind \
+  || apt-get install -y --no-install-recommends wine
+
+# --- Linux uygulama mağazası: Flathub ---
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \
+  || echo "UYARI: Flathub eklenemedi, pie ilk kullanımda ekleyecek"
+
+# --- Markalama ---
+cat > /etc/os-release <<'EOF'
+PRETTY_NAME="Pianist 1.0"
+NAME="Pianist"
+VERSION_ID="1.0"
+VERSION="1.0"
+ID=pianist
+ID_LIKE=debian
+VERSION_CODENAME=trixie
+HOME_URL="https://example.invalid/pianist"
+EOF
+echo "pianist" > /etc/hostname
+echo "Pianist 1.0 \\n \\l" > /etc/issue
+
+# --- Gereksiz arka plan işlerini kapat ---
+for t in apt-daily.timer apt-daily-upgrade.timer man-db.timer e2scrub_all.timer fstrim.timer; do
+    systemctl disable "$t" 2>/dev/null || true
+done
+systemctl mask ModemManager.service 2>/dev/null || true
+
+# --- Terminal açılınca Pianist logosu (fastfetch) ---
+cat >> /etc/skel/.bashrc <<'EOB'
+
+# Pianist
+case "$-" in *i*) command -v fastfetch >/dev/null && fastfetch ;; esac
+EOB
+
+# --- Varsayılan uygulama ilişkileri ---
+update-desktop-database /usr/share/applications || true
+
+apt-get clean
+rm -rf /var/lib/apt/lists/*
