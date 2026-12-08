@@ -340,7 +340,7 @@ cmd_clean() {
     have flatpak && flatpak uninstall -y --unused --noninteractive
     ok "Temizlendi"
 }
-usage() { sed -n '3,18p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '3,17p' "$0" | sed 's/^# \{0,1\}//'; }
 
 # ---------------------------------------------------------------- argümanlar
 args=()
