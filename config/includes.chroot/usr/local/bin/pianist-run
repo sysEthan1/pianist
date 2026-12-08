@@ -16,12 +16,21 @@ f="$(readlink -f "$1")"
 
 ext="$(printf '%s' "${f##*.}" | tr '[:upper:]' '[:lower:]')"
 
+kur() {   # kur <komut> <kurulum-betiği> <açıklama>: eksikse ilk kullanımda kur
+    command -v "$1" >/dev/null && return 0
+    lxterminal -t "Pianist" -e sh -c "echo '$3 ilk kez kuruluyor (internet gerekir)...'; sudo $2; echo; read -p 'Enter ile kapatın' x"
+    command -v "$1" >/dev/null || hata "$3 kurulamadı"
+}
+
 case "$ext" in
     exe|lnk)
+        kur wine pianist-windows-setup "Windows desteği"
         exec wine start /unix "$f" ;;
     msi)
+        kur wine pianist-windows-setup "Windows desteği"
         exec wine msiexec /i "$f" ;;
     bat|cmd)
+        kur wine pianist-windows-setup "Windows desteği"
         exec wine cmd /c "$f" ;;
     appimage)
         chmod +x "$f"
@@ -40,6 +49,7 @@ case "$ext" in
         sleep 8
         exec waydroid app install "$f" ;;
     jar)
+        kur java pianist-java-setup "Java"
         exec java -jar "$f" ;;
     *)
         exec xdg-open "$f" ;;

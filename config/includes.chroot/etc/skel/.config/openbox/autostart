@@ -1,6 +1,4 @@
+# Pianist: arka planda yalnızca tint2 kalır. Duvar kağıdını feh çizip kapanır.
 setxkbmap tr &
-xsetroot -solid "#1e1f26" &
-pcmanfm --desktop &
+feh --no-fehbg --bg-fill /usr/share/pianist/wallpaper.png &
 tint2 &
-nm-applet &
-lxpolkit &

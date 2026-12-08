@@ -33,6 +33,10 @@ lb config \
     --debian-installer live \
     --debian-installer-gui false \
     --memtest none \
+    --firmware-chroot false \
+    --firmware-binary false \
+    --apt-indices false \
+    --cache false \
     --iso-application "Pianist" \
     --iso-volume "Pianist" \
     --image-name "pianist" \

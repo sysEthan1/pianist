@@ -1,0 +1,11 @@
+#!/bin/sh
+# Windows desteğini (Wine) ilk kullanımda kurar. ISO küçük kalsın diye isteğe bağlı.
+set -e
+[ "$(id -u)" -eq 0 ] || exec sudo "$0" "$@"
+dpkg --print-foreign-architectures | grep -qx i386 || dpkg --add-architecture i386
+apt-get update
+apt-get install -y --no-install-recommends wine wine64 wine32:i386 winbind \
+  || apt-get install -y --no-install-recommends wine wine32:i386 winbind \
+  || apt-get install -y --no-install-recommends wine
+apt-get clean
+echo "Windows desteği hazır."

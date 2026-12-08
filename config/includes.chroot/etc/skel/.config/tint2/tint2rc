@@ -25,6 +25,7 @@ launcher_item_app = jgmenu.desktop
 launcher_item_app = pcmanfm.desktop
 launcher_item_app = firefox-esr.desktop
 launcher_item_app = lxterminal.desktop
+launcher_item_app = pianist-network.desktop
 launcher_item_app = pianist-android.desktop
 
 taskbar_mode = single_desktop

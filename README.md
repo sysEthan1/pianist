@@ -6,7 +6,7 @@
 |---|---|
 | Kernel | Linux 6.12 tabanlı **Pianist kernel** (`-pianist`). İsteğe bağlı; derlenmezse Debian kernel'i kullanılır |
 | Taban | Debian 13 "trixie" |
-| Masaüstü | Openbox + tint2 + PCManFM. Ekran yöneticisi yok |
+| Masaüstü | Openbox + tint2. Ekran yöneticisi ve masaüstü simgeleri yok, arka planda sadece panel çalışır |
 | Boştaki RAM | ~150–250 MB (GNOME'da ~1 GB) |
 | Bellek | zram (zstd): RAM'in yarısı sıkıştırılmış takas alanı |
 | En az donanım | 64-bit işlemci, 1 GB RAM (2 GB önerilir), 8 GB disk |
@@ -48,12 +48,12 @@ Bir dosyaya çift tıklayın, `pianist-run` türüne bakar ve doğru katmanla a�
 
 | Dosya | Nasıl açılır |
 |---|---|
-| `.exe` `.msi` `.bat` `.lnk` | Wine (Windows) |
+| `.exe` `.msi` `.bat` `.lnk` | Wine (Windows), ilk kullanımda kendini kurar |
 | `.apk` | Waydroid (Android), ilk kullanımda kendini kurar |
 | `.AppImage` | Doğrudan |
 | `.flatpakref` `.flatpak` | Flatpak (Flathub hazır) |
 | `.deb` | apt |
-| `.jar` | Java |
+| `.jar` | Java, ilk kullanımda kendini kurar |
 
 Bunlara ek olarak Debian deposundaki ~60.000 paket kullanılabilir.
 
@@ -97,6 +97,7 @@ Canlı oturumda kullanıcı adı `pianist`, şifre `live`. Açılış menüsünd
 
 - **Windows uygulamaları:** Çoğu çalışır, ama hepsi değil. Kopya korumalı oyunlar, bazı kurumsal yazılımlar ve sürücü isteyen programlar (ör. bazı VPN'ler) Wine'da çalışmaz. Uyumluluğu https://appdb.winehq.org adresinden kontrol edebilirsiniz.
 - **Android:** Waydroid sadece Intel/AMD grafikte sorunsuz çalışır. NVIDIA kartlarda yazılımsal çizime düşer ve yavaşlar. Google Play hizmetleri varsayılan olarak yoktur.
+- **Ağ:** Wi-Fi'ye paneldeki **Ağ** düğmesiyle bağlanılır (nmtui). Arka planda ağ simgesi çalışmaz, böylece RAM'den tasarruf edilir.
 - **Diske kurulumdan sonra:** Masaüstü tty1'de oturum açınca kendiliğinden başlar.
 
 ## Dosyalar

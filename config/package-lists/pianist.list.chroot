@@ -6,31 +6,34 @@ sudo
 locales
 console-setup
 keyboard-configuration
+# Sadece yaygın donanımın sürücüleri (tüm firmware ~1 GB tutuyordu)
 firmware-linux-free
 firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-amd-graphics
 
 # --- Grafik (X11, en hafif ve Wine ile en uyumlu) ---
 xserver-xorg-core
 xserver-xorg-input-libinput
-xserver-xorg-video-all
+xserver-xorg-video-vesa
+xserver-xorg-video-fbdev
 xinit
 x11-xserver-utils
 x11-utils
 
-# --- Masaüstü (Openbox + tint2: boşta ~120 MB RAM) ---
+# --- Masaüstü (Openbox + tint2, masaüstü simgesi yok) ---
 openbox
-obconf
 tint2
 jgmenu
 pcmanfm
 lxterminal
-lxpolkit
 feh
 fonts-dejavu-core
 
 # --- Ağ ve ses ---
 network-manager
-network-manager-gnome
 pipewire
 pipewire-pulse
 wireplumber
@@ -42,7 +45,6 @@ libfuse2t64
 xdg-utils
 shared-mime-info
 desktop-file-utils
-default-jre-headless
 
 # --- Tarayıcı ---
 firefox-esr
@@ -55,3 +57,4 @@ fastfetch
 # --- pie ---
 curl
 ca-certificates
+htop

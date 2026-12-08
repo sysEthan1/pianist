@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Görev Yöneticisi
+Exec=lxterminal -t "Görev Yöneticisi" -e htop
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;

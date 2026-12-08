@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ağ / Wi-Fi
+Comment=Kablosuz ağa bağlan
+Exec=lxterminal -t "Ağ" -e nmtui
+Icon=network-wireless
+Terminal=false
+Categories=System;Settings;

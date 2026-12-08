@@ -2,12 +2,8 @@
 # Pianist: Wine, Flathub, markalama ve kaynak tasarrufu
 set -e
 
-# --- Windows uygulamaları: Wine (32 + 64 bit) ---
+# --- Windows (Wine) ve Java ilk kullanımda kurulur: pianist-windows-setup, pianist-java-setup
 dpkg --add-architecture i386
-apt-get update
-apt-get install -y --no-install-recommends wine wine64 wine32:i386 winbind \
-  || apt-get install -y --no-install-recommends wine wine32:i386 winbind \
-  || apt-get install -y --no-install-recommends wine
 
 # --- Linux uygulama mağazası: Flathub ---
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \
@@ -27,11 +23,33 @@ EOF
 echo "pianist" > /etc/hostname
 echo "Pianist 1.0 \\n \\l" > /etc/issue
 
+# --- Belgeler ve gereksiz diller: şimdi sil, ileride de kurma ---
+cat > /etc/dpkg/dpkg.cfg.d/01-pianist-nodoc <<'EOD'
+path-exclude /usr/share/doc/*
+path-include /usr/share/doc/*/copyright
+path-exclude /usr/share/man/*
+path-exclude /usr/share/info/*
+path-exclude /usr/share/locale/*
+path-include /usr/share/locale/tr/*
+path-include /usr/share/locale/en*/*
+path-include /usr/share/locale/locale.alias
+EOD
+find /usr/share/doc -type f ! -name copyright -delete 2>/dev/null || true
+rm -rf /usr/share/man/* /usr/share/info/*
+find /usr/share/locale -mindepth 1 -maxdepth 1 ! -name 'tr' ! -name 'en*' ! -name locale.alias -exec rm -rf {} + 2>/dev/null || true
+
+# --- Sadece 2 sanal konsol (her getty ~1-2 MB) ---
+mkdir -p /etc/systemd/logind.conf.d
+printf '[Login]\nNAutoVTs=2\n' > /etc/systemd/logind.conf.d/pianist.conf
+
 # --- Gereksiz arka plan işlerini kapat ---
 for t in apt-daily.timer apt-daily-upgrade.timer man-db.timer e2scrub_all.timer fstrim.timer; do
     systemctl disable "$t" 2>/dev/null || true
 done
-systemctl mask ModemManager.service 2>/dev/null || true
+for s in ModemManager.service bluetooth.service cups.service avahi-daemon.service \
+         avahi-daemon.socket NetworkManager-wait-online.service; do
+    systemctl mask "$s" 2>/dev/null || true
+done
 
 # --- Terminal açılınca Pianist logosu (fastfetch) ---
 cat >> /etc/skel/.bashrc <<'EOB'
