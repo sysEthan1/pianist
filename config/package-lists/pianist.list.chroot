@@ -2,6 +2,9 @@
 live-boot
 live-config
 live-config-systemd
+# live-config'in önerdiği ama --apt-recommends false yüzünden gelmeyen paketler
+user-setup
+iproute2
 sudo
 locales
 console-setup

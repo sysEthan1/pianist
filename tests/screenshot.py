@@ -31,7 +31,7 @@ def shot(name):
 time.sleep(5)
 shot("0-acilis-menusu")
 mon("sendkey ret")                     # açılış menüsünde varsayılan "Live" seçeneği
-time.sleep(150 * wait)
+time.sleep(120 * wait)
 shot("1-masaustu")
 mon("sendkey ctrl-alt-f2")             # 2. konsol: otomatik giriş + fastfetch
 time.sleep(20 * wait)

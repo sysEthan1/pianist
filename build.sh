@@ -45,6 +45,16 @@ lb config \
 
 cp -a "$HERE"/config/. "$WORK"/config/
 
+# Açılış menüsünde Debian logosu yerine Pianist logosu
+for bl in isolinux grub-pc; do
+    if [ -d "/usr/share/live/build/bootloaders/$bl" ]; then
+        mkdir -p config/bootloaders
+        cp -a "/usr/share/live/build/bootloaders/$bl" config/bootloaders/
+        rm -f "config/bootloaders/$bl/splash.svg.in"
+        cp "$HERE/branding/splash.png" "config/bootloaders/$bl/splash.png"
+    fi
+done
+
 if [ "${LINUX_ARGS[1]}" = "none" ]; then
     mkdir -p config/packages.chroot
     cp "$HERE"/kernel/out/linux-image-*pianist*.deb config/packages.chroot/

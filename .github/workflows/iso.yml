@@ -11,6 +11,8 @@ on:
     paths:
       - "build.sh"
       - "config/**"
+      - "branding/**"
+      - "tests/**"
       - ".github/workflows/iso.yml"
   workflow_dispatch:
 
