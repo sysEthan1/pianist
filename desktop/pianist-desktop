@@ -212,7 +212,10 @@ class Shell(Gtk.Application):
         gw = win.get_window()
         if gw:   # pencereler panelin altına taşmasın (_NET_WM_STRUT_PARTIAL)
             xid = gw.get_xid()
-            bottom = Gdk.Screen.get_default().get_height() - (g.y + g.height) + PANEL_H
+            disp = Gdk.Display.get_default()
+            full = max(disp.get_monitor(i).get_geometry().y + disp.get_monitor(i).get_geometry().height
+                       for i in range(disp.get_n_monitors()))
+            bottom = full - (g.y + g.height) + PANEL_H
             strut = f"0, 0, 0, {bottom}, 0, 0, 0, 0, 0, 0, {g.x}, {g.x + g.width - 1}"
             subprocess.run(["xprop", "-id", str(xid), "-f", "_NET_WM_STRUT_PARTIAL", "32c",
                             "-set", "_NET_WM_STRUT_PARTIAL", strut], check=False)
@@ -270,7 +273,8 @@ class Shell(Gtk.Application):
         page, title, w, h = APPS[name]
         win = Gtk.Window(title=title)
         win.set_default_size(w, h)
-        win.set_icon_name("pianist")
+        if os.path.exists("/usr/share/pixmaps/pianist.png"):
+            win.set_icon_from_file("/usr/share/pixmaps/pianist.png")
         win.set_wmclass("pianist-" + name, "Pianist")
         view = self.make_view(page, query)
         self.views[name] = view
@@ -307,7 +311,8 @@ class Shell(Gtk.Application):
             if w.is_skip_tasklist() or w.get_window_type() != Wnck.WindowType.NORMAL:
                 continue
             cg = w.get_class_group_name() or ""
-            out.append({"xid": w.get_xid(), "title": w.get_name(), "app": cg.lower(),
+            inst = w.get_class_instance_name() or ""
+            out.append({"xid": w.get_xid(), "title": w.get_name(), "app": cg.lower(), "inst": inst.lower(),
                         "icon": self.icon_data(w), "active": active is not None and w.get_xid() == active.get_xid(),
                         "minimized": w.is_minimized()})
         live = {w["xid"] for w in out}

@@ -126,7 +126,17 @@ def icon_path(name):
     _icon_cache[name] = found
     return found
 
+# Menüde gösterilmeyen iç araçlar ve daha anlaşılır adlar
+HIDDEN = {"jgmenu.desktop", "tint2.desktop", "tint2conf.desktop", "pcmanfm-desktop-pref.desktop", "htop.desktop",
+          "debian-xterm.desktop", "vim.desktop", "obconf.desktop", "openbox.desktop", "org.freedesktop.IBus.Setup.desktop",
+          "display-im6.q16.desktop", "lxterminal.desktop", "nm-connection-editor.desktop", "feh.desktop"}
+RENAME = {"pcmanfm.desktop": "Dosya Yöneticisi", "debian-uxterm.desktop": "Terminal",
+          "firefox-esr.desktop": "Firefox", "org.pulseaudio.pavucontrol.desktop": "Ses Ayarları",
+          "pavucontrol.desktop": "Ses Ayarları"}
+
 def _parse_desktop(path):
+    if os.path.basename(path) in HIDDEN:
+        return None
     cp = configparser.RawConfigParser(interpolation=None, strict=False)
     cp.optionxform = str
     try:
@@ -151,7 +161,7 @@ def _parse_desktop(path):
             group = key; break
     return {
         "id": os.path.basename(path),
-        "name": tr("Name"),
+        "name": RENAME.get(os.path.basename(path)) or tr("Name"),
         "comment": tr("Comment") or tr("GenericName"),
         "icon": icon_path(e.get("Icon", "")),
         "category": group,
@@ -542,7 +552,10 @@ def _user():
     import pwd
     try:
         pw = pwd.getpwuid(os.getuid())
-        return (pw.pw_gecos.split(",")[0] or pw.pw_name).strip()
+        name = (pw.pw_gecos.split(",")[0] or pw.pw_name).strip()
+        if "live user" in name.lower():     # canlı oturumdaki hazır kullanıcı
+            name = pw.pw_name
+        return name[:1].upper() + name[1:]
     except KeyError:
         return os.environ.get("USER", "Pianist")
 

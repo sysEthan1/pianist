@@ -7,12 +7,14 @@ const stem = id => id.replace(/\.desktop$/, "").replace(/^debian-/, "").toLowerC
 function matches(app, w) {   // açık pencere bu uygulamaya mı ait?
   if (!app) return false;
   const s = stem(app.id), c = w.app;
+  if (w.inst && w.inst.startsWith("pianist-")) return false;
   return c && (c === app.wmclass || c === s || s.endsWith("." + c) || s.split(".").pop() === c || c.startsWith(s));
 }
 
 const OWN = { "pianist-store": "store", "pianist-settings": "settings", "pianist-assistant": "spark" };
 function winIcon(w) {
-  if (OWN[w.app]) return `<div class="letter app-icon">${icon(OWN[w.app])}</div>`;
+  const own = OWN[w.inst] || OWN[w.app];
+  if (own) return `<div class="letter app-icon">${icon(own)}</div>`;
   if (w.icon) return `<img src="${w.icon}" alt="">`;
   return `<div class="letter app-icon">${P.esc((w.title || "?")[0])}</div>`;
 }
