@@ -15,6 +15,7 @@
 #   pie -Q               kurulu paketler (pur + flatpak; -Qa: apt dahil)
 #   pie -Sc              önbellek ve gereksiz paketleri temizle
 #   pie -G  <paket>      pur tarifini göster
+#   --porcelain          (-Ss ile) makine okunur çıktı: Pianist Mağaza kullanır
 #   kaynak belirtmek için:  apt/firefox-esr  flatpak/org.gimp.GIMP  pur/vscodium
 set -o pipefail
 
@@ -24,6 +25,7 @@ PUR_URL="https://codeload.github.com/sysEthan1/pur/tar.gz/refs/heads/main"
 PUR_LOCAL=/usr/share/pie/pur          # ISO ile gelen tarifler
 STATE=/var/lib/pie
 NOCONFIRM=0
+PORCELAIN=0
 [ -r "$CONF" ] && . "$CONF"
 PUR_DIR="$STATE/pur"
 DB="$STATE/installed"
@@ -234,6 +236,18 @@ print_results() {   # numaralı, yay gibi en iyisi en altta
 }
 cmd_search() {
     [ $# -gt 0 ] || die "aranacak kelime verin"
+    if [ "$PORCELAIN" = 1 ]; then   # makine için: kaynak, ad, sürüm, açıklama, kurulu(0/1) — sekmeyle ayrılmış
+        search_all "$@" | while IFS=$'\t' read -r src name ver desc; do
+            inst=0
+            case "$src" in
+                apt) apt_installed "$name" && inst=1;;
+                flatpak) fp_installed "$name" && inst=1;;
+                pur) pur_installed "$name" && inst=1;;
+            esac
+            printf '%s\t%s\t%s\t%s\t%s\n' "$src" "$name" "$ver" "$desc" "$inst"
+        done
+        return
+    fi
     search_all "$@" | print_results 0
 }
 cmd_interactive() {
@@ -341,12 +355,12 @@ cmd_clean() {
     have flatpak && flatpak uninstall -y --unused --noninteractive
     ok "Temizlendi"
 }
-usage() { sed -n '4,18p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '4,19p' "$0" | sed 's/^# \{0,1\}//'; }
 
 # ---------------------------------------------------------------- argümanlar
 args=()
 for a in "$@"; do
-    case "$a" in --noconfirm|-y) NOCONFIRM=1;; *) args+=("$a");; esac
+    case "$a" in --noconfirm|-y) NOCONFIRM=1;; --porcelain) PORCELAIN=1;; *) args+=("$a");; esac
 done
 set -- "${args[@]}"
 

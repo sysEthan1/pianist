@@ -1,0 +1,13 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 sysEthan1 — https://github.com/sysEthan1/pianist
+# Pianist Asistan için yerel yapay zekâ (Ollama) kurar ve küçük bir model indirir.
+set -e
+[ "$(id -u)" -eq 0 ] || exec sudo "$0" "$@"
+echo "Ollama, resmi kurulum betiğiyle kuruluyor (https://ollama.com)..."
+curl -fsSL https://ollama.com/install.sh | sh
+echo
+echo "Küçük model indiriliyor: llama3.2:1b (~1,3 GB, düşük RAM'li bilgisayarlara uygun)..."
+sudo -u "${SUDO_USER:-root}" ollama pull llama3.2:1b || ollama pull llama3.2:1b
+echo
+echo "Hazır. Pianist Asistan'da sağlayıcı olarak 'Ollama (yerel)' seçin."

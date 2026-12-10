@@ -1,0 +1,47 @@
+[
+  {"name": "Firefox ESR", "summary": "Hızlı ve gizliliğe önem veren internet tarayıcısı", "category": "internet", "source": "apt", "pkg": "firefox-esr", "icon": "firefox-esr"},
+  {"name": "Chromium", "summary": "Google Chrome'un açık kaynak temeli", "category": "internet", "source": "apt", "pkg": "chromium", "icon": "chromium"},
+  {"name": "Thunderbird", "summary": "E-posta, takvim ve kişiler", "category": "internet", "source": "apt", "pkg": "thunderbird", "icon": "thunderbird"},
+  {"name": "Discord", "summary": "Sesli ve yazılı sohbet, oyun toplulukları", "category": "internet", "source": "flatpak", "pkg": "com.discordapp.Discord", "icon": "discord"},
+  {"name": "Telegram", "summary": "Hızlı ve güvenli mesajlaşma", "category": "internet", "source": "flatpak", "pkg": "org.telegram.desktop", "icon": "telegram"},
+  {"name": "Zoom", "summary": "Görüntülü toplantı ve ders", "category": "internet", "source": "flatpak", "pkg": "us.zoom.Zoom", "icon": "zoom"},
+  {"name": "LocalSend", "summary": "Telefonla bilgisayar arasında kablosuz dosya gönderin", "category": "internet", "source": "pur", "pkg": "localsend", "icon": "localsend"},
+
+  {"name": "LibreOffice", "summary": "Word, Excel ve PowerPoint dosyalarıyla çalışan ofis paketi", "category": "ofis", "source": "apt", "pkg": "libreoffice", "icon": "libreoffice-startcenter"},
+  {"name": "ONLYOFFICE", "summary": "Microsoft Office'e çok benzeyen ofis paketi", "category": "ofis", "source": "flatpak", "pkg": "org.onlyoffice.desktopeditors", "icon": "onlyoffice-desktopeditors"},
+  {"name": "Obsidian", "summary": "Bağlantılı notlar, Markdown tabanlı", "category": "ofis", "source": "pur", "pkg": "obsidian", "icon": "obsidian"},
+  {"name": "KeePassXC", "summary": "Şifrelerinizi güvenle saklayın", "category": "ofis", "source": "apt", "pkg": "keepassxc", "icon": "keepassxc"},
+
+  {"name": "GIMP", "summary": "Fotoğraf ve görüntü düzenleyici", "category": "grafik", "source": "apt", "pkg": "gimp", "icon": "gimp"},
+  {"name": "Inkscape", "summary": "Vektörel çizim ve logo tasarımı", "category": "grafik", "source": "apt", "pkg": "inkscape", "icon": "inkscape"},
+  {"name": "Krita", "summary": "Dijital resim ve illüstrasyon", "category": "grafik", "source": "apt", "pkg": "krita", "icon": "krita"},
+  {"name": "Blender", "summary": "3B modelleme ve animasyon", "category": "grafik", "source": "apt", "pkg": "blender", "icon": "blender"},
+
+  {"name": "VLC", "summary": "Her türlü video ve müziği oynatır", "category": "medya", "source": "apt", "pkg": "vlc", "icon": "vlc"},
+  {"name": "Spotify", "summary": "Müzik ve podcast dinleyin", "category": "medya", "source": "flatpak", "pkg": "com.spotify.Client", "icon": "spotify"},
+  {"name": "Audacity", "summary": "Ses kaydı ve düzenleme", "category": "medya", "source": "apt", "pkg": "audacity", "icon": "audacity"},
+  {"name": "OBS Studio", "summary": "Ekran kaydı ve canlı yayın", "category": "medya", "source": "apt", "pkg": "obs-studio", "icon": "obs"},
+  {"name": "Kdenlive", "summary": "Video düzenleyici", "category": "medya", "source": "apt", "pkg": "kdenlive", "icon": "kdenlive"},
+
+  {"name": "Steam", "summary": "Oyun mağazası; Proton ile Windows oyunları da çalışır", "category": "oyun", "source": "flatpak", "pkg": "com.valvesoftware.Steam", "icon": "steam"},
+  {"name": "Heroic", "summary": "Epic Games ve GOG oyunları için başlatıcı", "category": "oyun", "source": "flatpak", "pkg": "com.heroicgameslauncher.hgl", "icon": "heroic"},
+  {"name": "Lutris", "summary": "Tüm oyunlarınız tek yerde", "category": "oyun", "source": "flatpak", "pkg": "net.lutris.Lutris", "icon": "lutris"},
+  {"name": "Bottles", "summary": "Windows programlarını kolayca çalıştırın", "category": "oyun", "source": "flatpak", "pkg": "com.usebottles.bottles", "icon": "bottles"},
+
+  {"name": "GeoGebra", "summary": "Etkileşimli matematik: geometri, cebir, grafik", "category": "egitim", "source": "flatpak", "pkg": "org.geogebra.GeoGebra", "icon": "geogebra"},
+  {"name": "Stellarium", "summary": "Gerçekçi gökyüzü ve gezegenler", "category": "egitim", "source": "apt", "pkg": "stellarium", "icon": "stellarium"},
+  {"name": "GCompris", "summary": "Çocuklar için 100'den fazla eğitici etkinlik", "category": "egitim", "source": "apt", "pkg": "gcompris-qt", "icon": "gcompris-qt"},
+  {"name": "Anki", "summary": "Kartlarla akıllı tekrar, dil öğrenme", "category": "egitim", "source": "flatpak", "pkg": "net.ankiweb.Anki", "icon": "anki"},
+
+  {"name": "VSCodium", "summary": "VS Code'un telemetrisiz açık kaynak derlemesi", "category": "gelistirme", "source": "pur", "pkg": "vscodium", "icon": "vscodium"},
+  {"name": "Geany", "summary": "Hafif ve hızlı kod düzenleyici", "category": "gelistirme", "source": "apt", "pkg": "geany", "icon": "geany"},
+  {"name": "Git", "summary": "Sürüm kontrol sistemi", "category": "gelistirme", "source": "apt", "pkg": "git", "icon": "git"},
+  {"name": "Python 3", "summary": "Python programlama dili ve IDLE", "category": "gelistirme", "source": "apt", "pkg": "idle3", "icon": "idle"},
+
+  {"name": "Windows desteği", "summary": "Wine'ı kurar: .exe ve .msi programları çift tıkla açılır", "category": "sistem", "source": "action", "pkg": "wine", "icon": "wine"},
+  {"name": "Android desteği", "summary": "Waydroid'i kurar: .apk uygulamalarını çalıştırın (Intel/AMD grafik)", "category": "sistem", "source": "action", "pkg": "android", "icon": "android"},
+  {"name": "Java", "summary": ".jar programları için Java çalışma ortamı", "category": "sistem", "source": "action", "pkg": "java", "icon": "java"},
+  {"name": "Ollama", "summary": "Yapay zekâ asistanı için yerel model sunucusu (internetsiz çalışır)", "category": "sistem", "source": "action", "pkg": "ollama", "icon": "ollama"},
+  {"name": "GParted", "summary": "Disk bölümlerini düzenleyin", "category": "sistem", "source": "apt", "pkg": "gparted", "icon": "gparted"},
+  {"name": "Timeshift", "summary": "Sistem yedeği ve geri yükleme", "category": "sistem", "source": "apt", "pkg": "timeshift", "icon": "timeshift"}
+]

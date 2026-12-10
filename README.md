@@ -6,10 +6,32 @@
 |---|---|
 | Kernel | Linux 6.12 tabanlı **Pianist kernel** (`-pianist`). İsteğe bağlı; derlenmezse Debian kernel'i kullanılır |
 | Taban | Debian 13 "trixie" |
-| Masaüstü | Openbox + tint2 + uxterm. Ekran yöneticisi ve masaüstü simgeleri yok, arka planda sadece panel çalışır |
+| Masaüstü | **Pianist Desktop**: Python + WebKitGTK ile yazılmış kendi arayüzü (görev çubuğu, başlat menüsü, Mağaza, Ayarlar, Asistan). Pencereleri Openbox yönetir |
 | Boştaki RAM | ~150–250 MB (GNOME'da ~1 GB) |
 | Bellek | zram (zstd): RAM'in yarısı sıkıştırılmış takas alanı |
 | En az donanım | 64-bit işlemci, 1 GB RAM (2 GB önerilir), 8 GB disk |
+
+## Pianist Desktop
+
+Pianist'in kendi masaüstü arayüzü. Arayüz HTML/CSS/JS ile, sistem tarafı Python ile yazıldı ve WebKitGTK ile çizilir. Pencereleri Openbox yönetir.
+
+- **Görev çubuğu:** ortalanmış; sabitlenen uygulamalar, açık pencereler, RAM göstergesi, ağ, ses (fare tekerleğiyle), pil, saat
+- **Başlat menüsü** (`Super` tuşu): arama, sabitlenenler, kategoriler, güç seçenekleri
+- **Uygulama Mağazası:** `pie` için grafik arayüz; Debian, Flathub ve pur'u tek yerde arar. Wine, Android, Java ve Ollama tek tıkla kurulur
+- **Ayarlar:** 6 tema (Gece, Fildişi, Grafit, Orman, Okyanus, Kehribar), duvar kâğıdı, Wi-Fi, ses, ekran çözünürlüğü, klavye, sistem durumu
+- **Pianist Asistan:** yerel Ollama ya da OpenAI, Gemini, Groq, OpenRouter. Önerdiği işlemler (RAM, disk, güncelleme…) yalnızca beyaz listeden seçilir ve kullanıcı onaylamadan çalışmaz. API anahtarları `~/.config/pianist/ai.json` dosyasında yalnızca kullanıcının okuyabileceği şekilde (600) saklanır
+
+**Bellek için:** bütün sayfalar tek bir WebKit sürecini paylaşır; kapatılan pencerelerin sayfaları tamamen atılır. Masaüstü açılamazsa yedek olarak tint2 paneli başlar.
+
+**Güvenlik:** arayüz yalnızca `desktop/backend.py` içindeki `COMMANDS` tablosundaki komutları çağırabilir. Dış programlar kabuk kullanılmadan, argüman listesiyle çalıştırılır; sayfalar dış adreslere gidemez.
+
+Geliştirme:
+
+```bash
+python3 desktop/tests/test_backend.py        # arka uç testleri
+python3 desktop/tests/preview.py /tmp/pv     # arayüzü sahte verilerle Chrome'da önizle
+PIANIST_DEBUG=1 desktop/pianist-desktop      # geliştirici araçlarıyla çalıştır
+```
 
 ## pie — paket yardımcısı
 

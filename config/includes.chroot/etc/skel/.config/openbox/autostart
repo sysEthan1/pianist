@@ -1,4 +1,5 @@
-# Pianist: arka planda yalnızca tint2 kalır. Duvar kağıdını feh çizip kapanır.
+# Pianist: masaüstü kabuğu. Açılamazsa ya da çökerse yedek olarak tint2 paneli başlar.
+mkdir -p "$HOME/.cache"
 setxkbmap tr &
 feh --no-fehbg --bg-fill /usr/share/pianist/wallpaper.png &
-tint2 &
+(pianist-desktop 2>"$HOME/.cache/pianist-desktop.log" || exec tint2) &

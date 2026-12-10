@@ -47,6 +47,13 @@ lb config \
 
 cp -a "$HERE"/config/. "$WORK"/config/
 
+# Pianist Desktop -> /usr/lib/pianist-desktop (testler hariç)
+D=config/includes.chroot/usr/lib/pianist-desktop
+mkdir -p "$D" config/includes.chroot/usr/bin
+cp -a "$HERE"/desktop/pianist-desktop "$HERE"/desktop/backend.py "$HERE"/desktop/ui "$HERE"/desktop/data "$D"/
+chmod 755 "$D"/pianist-desktop
+ln -sf /usr/lib/pianist-desktop/pianist-desktop config/includes.chroot/usr/bin/pianist-desktop
+
 # Açılış menüsünde Debian logosu yerine Pianist logosu
 for bl in isolinux grub-pc; do
     if [ -d "/usr/share/live/build/bootloaders/$bl" ]; then

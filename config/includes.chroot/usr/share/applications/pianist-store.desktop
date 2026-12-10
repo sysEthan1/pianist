@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Uygulama Mağazası
+Comment=Uygulama bul ve kur
+Exec=pianist-desktop --open store
+Icon=system-software-install
+NoDisplay=true
+Categories=System;

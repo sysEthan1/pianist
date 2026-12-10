@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ayarlar
+Comment=Tema, ağ, ses, ekran, klavye
+Exec=pianist-desktop --open settings
+Icon=preferences-system
+NoDisplay=true
+Categories=System;

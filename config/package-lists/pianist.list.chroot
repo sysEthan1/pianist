@@ -65,3 +65,12 @@ htop
 # --- Panel: simgeler ve ses (ikisi de sadece açıkken RAM kullanır) ---
 papirus-icon-theme
 pavucontrol
+
+# --- Pianist Desktop (Python + WebKitGTK arayüzü) ---
+python3-gi
+gir1.2-gtk-3.0
+gir1.2-webkit2-4.1
+gir1.2-wnck-3.0
+dbus-user-session
+# Wi-Fi'ye kullanıcı olarak bağlanmak için (NetworkManager izinleri)
+polkitd

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file:; style-src file: 'unsafe-inline'; img-src file: data:">
+<title>Ayarlar</title>
+<link rel="stylesheet" href="css/base.css">
+<style>
+  .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .theme { padding: 10px; border-radius: 14px; border: 2px solid transparent; cursor: pointer; background: var(--card); }
+  .theme.on { border-color: var(--accent); }
+  .theme .pv { height: 86px; border-radius: 9px; position: relative; overflow: hidden; }
+  .theme .pv .win { position: absolute; left: 12px; top: 12px; width: 58%; height: 50px; border-radius: 7px; }
+  .theme .pv .win i { display: block; height: 7px; width: 40%; margin: 9px 10px 6px; border-radius: 4px; }
+  .theme .pv .win b { display: block; height: 7px; width: 70%; margin: 0 10px; border-radius: 4px; opacity: .45; }
+  .theme .pv .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; }
+  .theme .nm { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 13px; }
+  .theme .nm svg { width: 16px; height: 16px; color: var(--accent); }
+  .walls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .wall { aspect-ratio: 16/9; border-radius: 10px; background-size: cover; background-position: center; cursor: pointer;
+          border: 2px solid transparent; background-color: var(--card); }
+  .wall.on { border-color: var(--accent); }
+  .slider { display: flex; align-items: center; gap: 14px; padding: 16px; }
+  input[type=range] { flex: 1; accent-color: var(--accent); height: 4px; }
+  .val { width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+  .net .sig { width: 40px; color: var(--muted); font-size: 12px; text-align: right; }
+  .pw { display: flex; gap: 8px; padding: 0 16px 14px 46px; }
+  .kv { display: grid; grid-template-columns: 160px 1fr; gap: 10px 16px; padding: 18px; }
+  .kv dt { color: var(--muted); }
+  .meter { height: 8px; border-radius: 8px; background: var(--line); overflow: hidden; margin-top: 6px; }
+  .meter i { display: block; height: 100%; background: var(--accent); }
+  .about { display: flex; gap: 18px; align-items: center; padding: 20px; }
+  .about img { width: 96px; image-rendering: pixelated; }
+  .radio { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .radio:last-child { border-bottom: 0; }
+  .radio .o { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--muted); flex: none; }
+  .radio.on .o { border: 5px solid var(--accent); }
+</style>
+</head>
+<body data-page="settings">
+<div class="app">
+  <nav class="side" id="nav"></nav>
+  <main class="main" id="main"></main>
+</div>
+<script src="js/icons.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/settings.js"></script>
+</body>
+</html>

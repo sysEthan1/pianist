@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Pianist Asistan
+Comment=Yapay zekâ yardımcısı
+Exec=pianist-desktop --open assistant
+Icon=pianist
+NoDisplay=true
+Categories=System;

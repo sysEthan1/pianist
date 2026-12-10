@@ -30,20 +30,38 @@ def shot(name):
     Image.open(f"/tmp/{name}.ppm").save(os.path.join(out, name + ".png"))
     print("görüntü:", name, flush=True)
 
+# Türkçe Q klavyede bazı tuşlar ABD düzeninden farklı yerde
+TR = {"i": "apostrophe", ".": "slash", "/": "shift-7", "-": "equal", " ": "spc"}
+def yaz(text):
+    for ch in text:
+        mon("sendkey " + TR.get(ch, ch)); time.sleep(0.08)
+
+def ara_ac(kelime, ad):                  # Windows tuşu -> menüde ara -> Enter
+    mon("sendkey meta_l"); time.sleep(3 * wait)
+    yaz(kelime); time.sleep(1 * wait)
+    mon("sendkey ret"); time.sleep(8 * wait)
+    shot(ad)
+
 time.sleep(5)
 shot("0-acilis-menusu")
-mon("sendkey ret")                     # açılış menüsünde varsayılan "Live" seçeneği
+mon("sendkey ret")                       # varsayılan "Live" seçeneği
 time.sleep(120 * wait)
 shot("1-masaustu")
-mon("sendkey ctrl-alt-t")              # terminal (fastfetch, renkli logo)
-time.sleep(12 * wait)
-shot("2-terminal")
-mon("sendkey ctrl-alt-f2")             # 2. konsol: otomatik giriş + sade logo
+mon("sendkey meta_l")                    # başlat menüsü
+time.sleep(4 * wait)
+shot("2-menu")
+mon("sendkey esc"); time.sleep(1)
+ara_ac("magaza", "3-magaza")
+ara_ac("ayar", "4-ayarlar")
+ara_ac("asistan", "5-asistan")
+mon("sendkey ctrl-alt-t")                # terminal
+time.sleep(10 * wait)
+shot("6-terminal")
+mon("sendkey ctrl-alt-f2")               # 2. konsol: her şey açıkken RAM
 time.sleep(20 * wait)
-shot("3-konsol")
-for k in "bellek":                     # RAM ölçümü (bu harfler TR klavyede de aynı)
-    mon(f"sendkey {k}")
-mon("sendkey ret")
-time.sleep(5 * wait)
-shot("4-bellek")
+yaz("bellek"); mon("sendkey ret"); time.sleep(5 * wait)
+shot("7-bellek")
+yaz("clear"); mon("sendkey ret")
+yaz("tail -n 30 .cache/pianist-desktop.log"); mon("sendkey ret"); time.sleep(2)
+shot("8-masaustu-gunlugu")
 q.terminate()

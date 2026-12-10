@@ -1,0 +1,335 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 sysEthan1 — https://github.com/sysEthan1/pianist
+"""Pianist Desktop kabuğu.
+
+Openbox pencereleri yönetir; bu program panelin (görev çubuğu), başlat menüsünün ve
+Pianist uygulamalarının (Mağaza, Ayarlar, Asistan) arayüzünü WebKitGTK ile çizer.
+
+RAM için:
+  - Tüm sayfalar tek bir WebKit web sürecini paylaşır (related-view).
+  - Uygulama pencereleri kapatılınca sayfaları tamamen atılır.
+
+Kullanım:
+  pianist-desktop              masaüstünü başlatır (zaten çalışıyorsa bir şey yapmaz)
+  pianist-desktop --menu       başlat menüsünü aç/kapat
+  pianist-desktop --open X     store | settings | assistant penceresini aç
+"""
+import base64, json, os, subprocess, sys, threading
+
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+gi.require_version("GdkX11", "3.0")
+gi.require_version("WebKit2", "4.1")
+gi.require_version("Wnck", "3.0")
+from gi.repository import Gdk, GdkX11, Gio, GLib, Gtk, WebKit2, Wnck  # noqa: E402
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, HERE)
+import backend  # noqa: E402
+
+UI = os.path.join(HERE, "ui")
+PANEL_H = 48
+MENU_W, MENU_H = 640, 560
+APPS = {  # Pianist uygulamaları: sayfa, başlık, boyut
+    "store":     ("store.html",     "Uygulama Mağazası", 1040, 700),
+    "settings":  ("settings.html",  "Ayarlar",           960, 660),
+    "assistant": ("assistant.html", "Pianist Asistan",   720, 680),
+}
+
+
+class Shell(Gtk.Application):
+    def __init__(self):
+        super().__init__(application_id="org.pianist.Desktop",
+                         flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+        self.views = {}        # sayfa adı -> WebView
+        self.windows = {}      # sayfa adı -> Gtk.Window
+        self.panel_view = None
+        self.ucm = None
+        self.wnck_icons = {}
+        self.started = False
+
+    # ------------------------------------------------------------ başlangıç
+    def do_command_line(self, cmdline):
+        args = cmdline.get_arguments()[1:]
+        if args and not self.started:
+            # Çalışan bir masaüstüne ulaşılamadı (oturum D-Bus'ı yok): ikinci kabuk açma.
+            print("pianist-desktop: çalışan masaüstü bulunamadı", file=sys.stderr)
+            return 1
+        if not self.started:
+            self.started = True
+            self.hold()
+            self.start()
+        if "--menu" in args:
+            self.toggle_menu()
+        if "--open" in args:
+            i = args.index("--open")
+            if i + 1 < len(args):
+                self.open_app(args[i + 1])
+        return 0
+
+    def start(self):
+        self.ucm = WebKit2.UserContentManager()
+        self.ucm.register_script_message_handler("pianist")
+        self.ucm.connect("script-message-received::pianist", self.on_message)
+
+        conf = backend.load_conf()
+        backend.apply_wallpaper(conf.get("wallpaper") or "/usr/share/pianist/wallpaper.png")
+        if conf.get("keyboard"):
+            backend.keyboard_set(conf["keyboard"])
+
+        self.build_panel()
+        self.screen = Wnck.Screen.get_default()
+        self.screen.force_update()
+        for sig in ("window-opened", "window-closed", "active-window-changed"):
+            self.screen.connect(sig, lambda *a: self.push_windows())
+        self.screen.connect("window-opened", self.watch_window)
+        for w in self.screen.get_windows():
+            self.watch_window(self.screen, w)
+        Gdk.Screen.get_default().connect("monitors-changed", lambda *a: self.place_panel())
+
+    def watch_window(self, _screen, w):
+        w.connect("name-changed", lambda *a: self.push_windows())
+        w.connect("state-changed", lambda *a: self.push_windows())
+
+    # ------------------------------------------------------------ web görünümleri
+    def make_view(self, page, query=""):
+        settings = WebKit2.Settings(
+            enable_developer_extras=bool(os.environ.get("PIANIST_DEBUG")),
+            allow_file_access_from_file_urls=True,
+            enable_javascript=True,
+            enable_webgl=False,
+            enable_media=False,
+            enable_back_forward_navigation_gestures=False,
+            hardware_acceleration_policy=WebKit2.HardwareAccelerationPolicy.NEVER,
+        )
+        if self.panel_view is None:
+            view = WebKit2.WebView(user_content_manager=self.ucm, settings=settings)
+        else:   # aynı web sürecini paylaş
+            view = WebKit2.WebView(related_view=self.panel_view, user_content_manager=self.ucm, settings=settings)
+        view.connect("decide-policy", self.on_policy)
+        view.connect("context-menu", lambda *a: True)          # sağ tık menüsü kapalı
+        uri = GLib.filename_to_uri(os.path.join(UI, page), None)
+        if query:
+            uri += "?q=" + GLib.uri_escape_string(query, None, False)
+        view.load_uri(uri)
+        return view
+
+    def on_policy(self, view, decision, kind):
+        """Sayfalar yalnızca yerel dosyaları açabilir; dış bağlantılar tarayıcıda açılır."""
+        if kind in (WebKit2.PolicyDecisionType.NAVIGATION_ACTION, WebKit2.PolicyDecisionType.NEW_WINDOW_ACTION):
+            uri = decision.get_navigation_action().get_request().get_uri()
+            if not uri.startswith("file://" + UI):
+                decision.ignore()
+                if uri.startswith(("http://", "https://")):
+                    backend.spawn(["xdg-open", uri])
+                return True
+        return False
+
+    # ------------------------------------------------------------ köprü
+    def on_message(self, _ucm, result):
+        try:
+            val = result.get_js_value() if hasattr(result, "get_js_value") else result
+            msg = json.loads(val.to_string())
+            page, mid, cmd, args = msg["page"], msg["id"], msg["cmd"], msg.get("args") or {}
+        except Exception:
+            return
+        if cmd.startswith("shell."):
+            self.reply(page, mid, self.shell_call(cmd, args, page))
+        elif backend.is_slow(cmd):
+            def work():
+                res = backend.call(cmd, args)
+                GLib.idle_add(self.reply, page, mid, res)
+            threading.Thread(target=work, daemon=True).start()
+        else:
+            self.reply(page, mid, backend.call(cmd, args))
+
+    def js(self, page, code):
+        view = self.views.get(page)
+        if not view:
+            return
+        if hasattr(view, "evaluate_javascript"):
+            view.evaluate_javascript(code, -1, None, None, None, None, None)
+        else:
+            view.run_javascript(code, None, None, None)
+
+    def reply(self, page, mid, result):
+        self.js(page, f"window.pianist && pianist._resolve({json.dumps(mid)}, {json.dumps(result, ensure_ascii=False)})")
+        return False
+
+    def emit(self, event, data, pages=None):
+        payload = json.dumps(data, ensure_ascii=False)
+        for page in list(pages or self.views):
+            self.js(page, f"window.pianist && pianist._event({json.dumps(event)}, {payload})")
+
+    def shell_call(self, cmd, args, page):
+        if cmd == "shell.menu":
+            self.toggle_menu(args.get("show")); return {"ok": True}
+        if cmd == "shell.open":
+            self.open_app(args.get("app", ""), str(args.get("query") or "")[:80]); return {"ok": True}
+        if cmd == "shell.windows":
+            return self.window_list()
+        if cmd == "shell.activate":
+            return self.activate_window(args.get("xid"))
+        if cmd == "shell.close":
+            w = self.windows.get(page)
+            if w: w.close()
+            return {"ok": True}
+        if cmd == "shell.theme":       # tema değişti: tüm sayfalara haber ver
+            self.emit("theme", backend.load_conf())
+            return {"ok": True}
+        return {"error": "bilinmeyen kabuk komutu"}
+
+    # ------------------------------------------------------------ panel
+    def geometry(self):
+        disp = Gdk.Display.get_default()
+        mon = disp.get_primary_monitor() or disp.get_monitor(0)
+        return mon.get_geometry()
+
+    def build_panel(self):
+        win = Gtk.Window(type=Gtk.WindowType.TOPLEVEL, title="Pianist Panel")
+        win.set_decorated(False)
+        win.set_type_hint(Gdk.WindowTypeHint.DOCK)
+        win.set_skip_taskbar_hint(True); win.set_skip_pager_hint(True)
+        win.set_keep_above(True); win.stick()
+        view = self.make_view("panel.html")
+        self.panel_view = view
+        self.views["panel"] = view
+        win.add(view)
+        win.connect("realize", lambda w: GLib.timeout_add(200, self.place_panel))
+        self.windows["panel"] = win
+        win.show_all()
+        self.place_panel()
+        self.add_window(win)
+
+    def place_panel(self):
+        g = self.geometry()
+        win = self.windows["panel"]
+        win.set_size_request(g.width, PANEL_H)
+        win.resize(g.width, PANEL_H)
+        win.move(g.x, g.y + g.height - PANEL_H)
+        gw = win.get_window()
+        if gw:   # pencereler panelin altına taşmasın (_NET_WM_STRUT_PARTIAL)
+            xid = gw.get_xid()
+            bottom = Gdk.Screen.get_default().get_height() - (g.y + g.height) + PANEL_H
+            strut = f"0, 0, 0, {bottom}, 0, 0, 0, 0, 0, 0, {g.x}, {g.x + g.width - 1}"
+            subprocess.run(["xprop", "-id", str(xid), "-f", "_NET_WM_STRUT_PARTIAL", "32c",
+                            "-set", "_NET_WM_STRUT_PARTIAL", strut], check=False)
+            subprocess.run(["xprop", "-id", str(xid), "-f", "_NET_WM_STRUT", "32c",
+                            "-set", "_NET_WM_STRUT", f"0, 0, 0, {bottom}"], check=False)
+        return False
+
+    # ------------------------------------------------------------ başlat menüsü
+    def toggle_menu(self, show=None):
+        win = self.windows.get("menu")
+        if win is None:
+            win = Gtk.Window(title="Pianist Menü")
+            win.set_decorated(False)
+            win.set_type_hint(Gdk.WindowTypeHint.POPUP_MENU)
+            win.set_skip_taskbar_hint(True); win.set_skip_pager_hint(True)
+            win.set_keep_above(True)
+            win.set_default_size(MENU_W, MENU_H)
+            view = self.make_view("menu.html")
+            self.views["menu"] = view
+            win.add(view)
+            win.connect("focus-out-event", lambda *a: (GLib.timeout_add(120, self.hide_menu_if_unfocused), False)[1])
+            win.connect("delete-event", lambda w, e: (w.hide(), True)[1])
+            self.windows["menu"] = win
+            self.add_window(win)
+        visible = win.get_visible()
+        if show is None:
+            show = not visible
+        if show:
+            g = self.geometry()
+            win.move(g.x + (g.width - MENU_W) // 2, g.y + g.height - PANEL_H - MENU_H - 8)
+            win.show_all()
+            win.present_with_time(GdkX11.x11_get_server_time(win.get_window()) if win.get_window() else 0)
+            self.emit("menu-shown", {}, ["menu", "panel"])
+        else:
+            win.hide()
+            self.emit("menu-hidden", {}, ["panel"])
+
+    def hide_menu_if_unfocused(self):
+        win = self.windows.get("menu")
+        if win and win.get_visible() and not win.is_active():
+            self.toggle_menu(False)
+        return False
+
+    # ------------------------------------------------------------ uygulama pencereleri
+    def open_app(self, name, query=""):
+        if name not in APPS:
+            return
+        if self.windows.get("menu") and self.windows["menu"].get_visible():
+            self.toggle_menu(False)
+        if name in self.windows:
+            self.windows[name].present()
+            if query:
+                self.emit("query", {"q": query}, [name])
+            return
+        page, title, w, h = APPS[name]
+        win = Gtk.Window(title=title)
+        win.set_default_size(w, h)
+        win.set_icon_name("pianist")
+        win.set_wmclass("pianist-" + name, "Pianist")
+        view = self.make_view(page, query)
+        self.views[name] = view
+        win.add(view)
+        win.connect("destroy", lambda *a: self.forget(name))
+        self.windows[name] = win
+        self.add_window(win)
+        win.show_all()
+
+    def forget(self, name):
+        """Kapatılan pencerenin sayfası bellekten atılır."""
+        view = self.views.pop(name, None)
+        self.windows.pop(name, None)
+        if view:
+            view.try_close()
+
+    # ------------------------------------------------------------ açık pencereler (wnck)
+    def icon_data(self, w):
+        xid = w.get_xid()
+        if xid not in self.wnck_icons:
+            pix = w.get_icon()
+            data = ""
+            if pix:
+                ok, buf = pix.save_to_bufferv("png", [], [])
+                if ok:
+                    data = "data:image/png;base64," + base64.b64encode(buf).decode()
+            self.wnck_icons[xid] = data
+        return self.wnck_icons[xid]
+
+    def window_list(self):
+        active = self.screen.get_active_window()
+        out = []
+        for w in self.screen.get_windows():
+            if w.is_skip_tasklist() or w.get_window_type() != Wnck.WindowType.NORMAL:
+                continue
+            cg = w.get_class_group_name() or ""
+            out.append({"xid": w.get_xid(), "title": w.get_name(), "app": cg.lower(),
+                        "icon": self.icon_data(w), "active": active is not None and w.get_xid() == active.get_xid(),
+                        "minimized": w.is_minimized()})
+        live = {w["xid"] for w in out}
+        for x in list(self.wnck_icons):
+            if x not in live:
+                del self.wnck_icons[x]
+        return out
+
+    def push_windows(self):
+        GLib.idle_add(lambda: (self.emit("windows", self.window_list(), ["panel"]), False)[1])
+
+    def activate_window(self, xid):
+        t = GdkX11.x11_get_server_time(self.windows["panel"].get_window())
+        for w in self.screen.get_windows():
+            if w.get_xid() == xid:
+                if w.is_active() and not w.is_minimized():
+                    w.minimize()
+                else:
+                    w.activate(t)
+                return {"ok": True}
+        return {"ok": False}
+
+
+if __name__ == "__main__":
+    sys.exit(Shell().run(sys.argv))
