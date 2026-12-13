@@ -14,11 +14,13 @@ MON = "/tmp/qemu-mon"
 
 cmd = ["qemu-system-x86_64", "-m", "2048", "-smp", "2",
        "-cdrom", iso, "-boot", "d",
+       "-drive", "file=/tmp/disk.qcow2,if=virtio,format=qcow2",   # kurulum sihirbazı için boş disk
        "-vga", "none", "-device", "VGA,edid=on,xres=1280,yres=800",
        "-display", "none", "-monitor", f"unix:{MON},server,nowait"]
 if kvm:
     cmd[1:1] = ["-enable-kvm", "-cpu", "host"]
 print("KVM:", kvm, flush=True)
+subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "/tmp/disk.qcow2", "20G"], check=True)
 q = subprocess.Popen(cmd)
 
 def mon(c):
@@ -62,11 +64,15 @@ mon("sendkey esc"); time.sleep(1)
 mon("sendkey ctrl-alt-t")                # terminal
 time.sleep(10 * wait)
 shot("7-terminal")
+yaz("notify-send Pianist Merhaba"); mon("sendkey ret")   # masaüstündeki terminalden bildirim
+time.sleep(3 * wait)
+shot("7b-bildirim-terminalden")
 mon("sendkey ctrl-alt-f2")               # 2. konsol: her şey açıkken RAM
 time.sleep(20 * wait)
 yaz("bellek"); mon("sendkey ret"); time.sleep(5 * wait)
 shot("8-bellek")
-yaz("notify-send -u critical Pianist Merhaba"); mon("sendkey ret"); time.sleep(2)
+yaz("notify-send -u critical Pianist Konsoldan"); mon("sendkey ret"); time.sleep(2)
+shot("8b-konsol-bildirim")
 mon("sendkey ctrl-alt-f1"); time.sleep(4 * wait)
 shot("9-bildirim")
 ara_ac("kur", "10-kurulum-ara")          # menüde "kur" -> Pianist'i Kur
