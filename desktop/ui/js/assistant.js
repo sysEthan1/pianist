@@ -3,11 +3,11 @@
 const P = pianist, $ = s => document.querySelector(s);
 let ai = null, history = [], busy = false;
 
-const SUGG = ["Bilgisayarım neden yavaş?", "Fotoğraf düzenlemek için ne kurmalıyım?", "Windows programı nasıl açarım?", "Diskimde ne kadar yer kaldı?"];
+const SUGG = ["Bilgisayar neden yavaşladı?", "Fotoğraf düzenlemek için ne kurayım?", ".exe dosyasını nasıl açarım?", "Diskte ne kadar yer kaldı?"];
 
 function hello() {
-  $("#log").innerHTML = `<div class="hello"><img src="img/logo.png" alt=""><h2>Merhaba! Ben Pianist Asistan.</h2>
-    <p>Bilgisayarınızla ilgili sorularınızı yanıtlarım, uygulama önerir ve sistem işlerinde yardım ederim. Bir işlem önerdiğimde siz onaylamadan hiçbir şey çalışmaz.</p>
+  $("#log").innerHTML = `<div class="hello"><img src="img/logo.png" alt=""><h2>Takıldığın bir yer mi var?</h2>
+    <p>Sor, birlikte bakalım. Bir şey çalıştırmam gerekirse önce bir düğme gösteririm; sen basmadan hiçbir şey olmaz.</p>
     <div class="sugg">${SUGG.map(s => `<span class="chip">${P.esc(s)}</span>`).join("")}</div></div>`;
 }
 function add(role, html) {

@@ -151,8 +151,26 @@ class Ayristirma(unittest.TestCase):
 
     def test_tema(self):
         self.assertFalse(b.theme_set(theme="yok")["ok"])
-        self.assertEqual(b.theme_set(theme="orman")["theme"], "orman")
-        self.assertEqual(b.load_conf()["theme"], "orman")
+        self.assertEqual(b.theme_set(theme="vinil")["theme"], "vinil")
+        self.assertEqual(b.load_conf()["theme"], "vinil")
+
+    def test_eski_tema_varsayilana_doner(self):
+        b.save_conf({**b.load_conf(), "theme": "gece"})      # 0.2'deki ad
+        self.assertEqual(b.load_conf()["theme"], b.DEFAULT_THEME)
+
+    def test_her_temanin_duvar_kagidi_var(self):
+        wp = os.path.join(os.path.dirname(__file__), "..", "..", "config/includes.chroot/usr/share/pianist/wallpapers")
+        for k in b.THEMES:
+            self.assertTrue(os.path.exists(os.path.join(wp, k + ".png")), k)
+            self.assertTrue(os.path.exists(os.path.join(wp, k + "-thumb.png")), k)
+
+    def test_temalar_eksiksiz(self):
+        self.assertGreaterEqual(len(b.THEMES), 10)
+        for k, t in b.THEMES.items():
+            for f in ("name", "note", "dark", "bg", "panel", "card", "text", "muted", "accent", "accent2", "radius", "font", "texture"):
+                self.assertIn(f, t, (k, f))
+            self.assertIn(t["font"], ("sans", "serif", "mono"))
+            self.assertIn(t["texture"], ("none", "paper", "grain", "staff"))
 
     def test_featured_gecerli(self):
         items = b.store_featured()

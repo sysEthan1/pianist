@@ -6,9 +6,9 @@ let apps = [], pins = [], cat = "hepsi", sel = 0, results = [];
 const CATS = [["hepsi", "Tümü"], ["internet", "İnternet"], ["ofis", "Ofis"], ["grafik", "Grafik"], ["medya", "Ses ve Video"],
               ["gelistirme", "Geliştirme"], ["oyun", "Oyunlar"], ["egitim", "Eğitim"], ["sistem", "Sistem"], ["diger", "Diğer"]];
 const BUILTIN = [   // Pianist'in kendi bölümleri: aramada da çıkar
-  { id: "@store", name: "Uygulama Mağazası", comment: "Uygulama bul ve kur", builtin: "store", keywords: "mağaza magaza kur indir program" },
+  { id: "@store", name: "Mağaza", comment: "Yeni bir şey kur", builtin: "store", keywords: "mağaza magaza kur indir program" },
   { id: "@settings", name: "Ayarlar", comment: "Tema, ağ, ses, ekran, klavye", builtin: "settings", keywords: "ayar tema wifi ses ekran klavye" },
-  { id: "@assistant", name: "Pianist Asistan", comment: "Yapay zekâ yardımcısı", builtin: "assistant", keywords: "asistan yapay zeka ai sohbet" },
+  { id: "@assistant", name: "Asistan", comment: "Takıldığın yerde sor", builtin: "assistant", keywords: "asistan yapay zeka ai sohbet" },
 ];
 const BICON = { store: "store", settings: "settings", assistant: "spark", install: "install" };
 const INSTALL = { id: "@install", name: "Pianist'i Kur", comment: "Pianist'i bilgisayarınıza kurun", builtin: "install", keywords: "kur kurulum yukle install disk" };
@@ -43,7 +43,7 @@ function render() {
   } else {
     results = [];
     const pinned = pins.map(id => apps.find(a => a.id === id)).filter(Boolean);
-    html += `<div class="hd"><h3>Sabitlenenler</h3><span class="muted">simgenin köşesindeki raptiye ile değiştirin</span></div>
+    html += `<div class="hd"><h3>Sabitlenenler</h3><span class="muted">raptiyeyle ekle ya da çıkar</span></div>
       <div class="grid">${BUILTIN.concat(pinned).map(tile).join("")}</div>`;
     const list = apps.filter(a => cat === "hepsi" || a.category === cat);
     const used = new Set(apps.map(a => a.category));
@@ -102,10 +102,17 @@ $("#power").addEventListener("click", e => {
 
 $("#sicon").innerHTML = icon("search");
 $("#av").innerHTML = icon("user");
-P.on("menu-shown", () => { $("#q").value = ""; sel = 0; cat = "hepsi"; render(); $("#body").scrollTop = 0; $("#q").focus(); });
+function greet(name) {
+  const h = new Date().getHours();
+  const g = h < 5 ? "Geç oldu" : h < 11 ? "Günaydın" : h < 17 ? "İyi günler" : h < 22 ? "İyi akşamlar" : "İyi geceler";
+  $("#hello").innerHTML = `${g}, <b>${P.esc(name)}</b>. Ne açalım?`;
+}
+P.on("menu-shown", () => { greet(P.conf?.user || "Pianist"); $("#q").value = ""; sel = 0; cat = "hepsi"; render(); $("#body").scrollTop = 0; $("#q").focus(); });
 P.ready.then(async conf => {
   if (conf.live) BUILTIN.unshift(INSTALL);
   pins = conf.pins; $("#uname").textContent = conf.user || "Pianist";
+  $("#ver").textContent = (conf.live ? "Canlı oturum · " : "") + "Pianist " + String(conf.version || "").replace(/\.0$/, "");
+  greet(conf.user || "Pianist");
   apps = await P.call("apps.list");
   render(); $("#q").focus();
 });

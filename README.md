@@ -21,7 +21,8 @@ Pianist'in kendi masaüstü arayüzü. Arayüz HTML/CSS/JS ile, sistem tarafı P
 - **Bildirimler:** Pianist Desktop kendi bildirim sunucusunu çalıştırır (`notify-send` ve tüm uygulamalar); balonlar sağ altta görünür, geçmiş hızlı ayarlarda tutulur
 - **Başlat menüsü** (`Super` tuşu): arama, sabitlenenler, kategoriler, güç seçenekleri
 - **Uygulama Mağazası:** `pie` için grafik arayüz; Debian, Flathub ve pur'u tek yerde arar. Wine, Android, Java ve Ollama tek tıkla kurulur
-- **Ayarlar:** 6 tema (Gece, Fildişi, Grafit, Orman, Okyanus, Kehribar), duvar kâğıdı, Wi-Fi, ses, ekran çözünürlüğü, klavye, sistem durumu
+- **Ayarlar:** 12 tema, Wi-Fi, ses, ekran çözünürlüğü, klavye, sistem durumu
+- **Temalar:** Nocturne, Fildişi, Abanoz, Nota Kâğıdı, Vinil, Akustik, Caz Kulübü, Serenat, Pastoral, Barkarol, Konsol, Kehribar. Her tema renkleri, köşe yuvarlaklığını, yazı tipini (düz, tırnaklı, daktilo), dokuyu (kâğıt, gren, porte) ve kendine ait piksel sanatı duvar kâğıdını birlikte değiştirir
 - **Pianist Asistan:** yerel Ollama ya da OpenAI, Gemini, Groq, OpenRouter. Önerdiği işlemler (RAM, disk, güncelleme…) yalnızca beyaz listeden seçilir ve kullanıcı onaylamadan çalışmaz. API anahtarları `~/.config/pianist/ai.json` dosyasında yalnızca kullanıcının okuyabileceği şekilde (600) saklanır
 
 **Bellek için:** bütün sayfalar tek bir WebKit sürecini paylaşır; kapatılan pencerelerin sayfaları tamamen atılır.
@@ -70,7 +71,7 @@ Logo, kuyruklu piyanoda çalan bir piyanistin sade piksel çizimi. Pianist Mini'
 - Logo dosyaları: `/usr/share/pianist/`
 - fastfetch ayarı: `/etc/xdg/fastfetch/config.jsonc`
 - Linux konsolunda (TTY) aynı logonun düz metin hali gösterilir: `/etc/xdg/fastfetch/tty.jsonc`
-- Logoyu değiştirmek için `logo/draw_logo.py` dosyasını düzenleyip yeniden çalıştırmak yeterli.
+- Logoyu değiştirmek için `logo/draw_logo.py`, duvar kâğıtları için `logo/draw_wallpapers.py` dosyasını düzenleyip yeniden çalıştırmak yeterli.
 
 ## Kısayollar
 

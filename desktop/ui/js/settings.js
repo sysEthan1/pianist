@@ -19,47 +19,51 @@ const head = (t, d) => `<h1>${t}</h1><p class="lead">${d}</p>`;
 const VIEWS = {
   async gorunum() {
     const walls = await P.call("wallpapers.list");
-    const th = Object.entries(conf.themes).map(([k, t]) => `
-      <div class="theme${k === conf.theme ? " on" : ""}" data-theme="${k}">
-        <div class="pv" style="background:${t.bg}">
-          <div class="win" style="background:${t.card}"><i style="background:${t.accent}"></i><b style="background:${t.text}"></b></div>
-          <div class="bar" style="background:${t.panel}"></div></div>
-        <div class="nm"><span>${t.name}</span>${k === conf.theme ? icon("check") : ""}</div></div>`).join("");
+    const thumb = k => (walls.find(w => w.path.endsWith("/" + k + ".png")) || {}).thumb;
+    const FONT = { sans: "Düz yazı", serif: "Tırnaklı yazı", mono: "Daktilo" };
+    const th = Object.entries(conf.themes).map(([k, t]) => {
+      const tb = thumb(k);
+      return `<div class="theme${k === conf.theme ? " on" : ""}" data-theme="${k}">
+        <div class="pv" style="background-color:${t.bg};${tb ? `background-image:url('file://${encodeURI(tb)}')` : ""}">
+          <div class="sw"><i style="background:${t.bg}"></i><i style="background:${t.accent}"></i><i style="background:${t.accent2}"></i></div></div>
+        <div class="nm"><b>${P.esc(t.name)}${k === conf.theme ? icon("check") : ""}</b><small>${P.esc(t.note)}</small></div></div>`;
+    }).join("");
     const wl = walls.map(w => `<div class="wall${w.path === conf.wallpaper ? " on" : ""}" data-wall="${P.esc(w.path)}" title="${P.esc(w.name)}"
-      style="background-image:url('file://${encodeURI(w.path)}')"></div>`).join("");
-    return head("Görünüm", "Tema; panelin, menünün ve Pianist uygulamalarının renklerini değiştirir.") +
-      `<div class="themes">${th}</div><h2>Duvar kâğıdı</h2>${wl ? `<div class="walls">${wl}</div>` : '<p class="muted">Duvar kâğıdı bulunamadı.</p>'}`;
+      style="background-image:url('file://${encodeURI(w.thumb || w.path)}')"></div>`).join("");
+    return head("Görünüm", "Bir tema seç: renkler, köşeler, yazı tipi ve duvar kâğıdı birlikte değişir.") +
+      `<div class="themes">${th}</div><h2>Yalnızca duvar kâğıdı</h2><p class="lead" style="margin-top:-4px">Temanı koruyup başka bir sahne seçebilirsin.</p>
+      ${wl ? `<div class="walls">${wl}</div>` : '<p class="muted">Duvar kâğıdı bulunamadı.</p>'}`;
   },
   async ag() {
     const st = await P.call("net.status");
     setTimeout(loadWifi, 50);
-    return head("Ağ ve Wi-Fi", st.online ? `Bağlı: <b>${P.esc(st.name)}</b> (${st.type === "wifi" ? "kablosuz" : "kablolu"})` : "Şu an bir ağa bağlı değilsiniz.") +
+    return head("Ağ ve Wi-Fi", st.online ? `<b>${P.esc(st.name)}</b> ağına bağlısın (${st.type === "wifi" ? "kablosuz" : "kablolu"}).` : "Şu an bir ağa bağlı değilsin.") +
       `<div class="row" style="justify-content:space-between"><h2 style="margin:0">Kablosuz ağlar</h2><button class="btn small" id="rescan">${icon("refresh")}Yenile</button></div>
        <div class="card list net" id="wifi" style="margin-top:10px"><div class="empty"><span class="spinner"></span> Ağlar aranıyor…</div></div>`;
   },
   async ses() {
     const a = await P.call("audio.get");
     if (!a.available) return head("Ses", "Ses aygıtı bulunamadı.");
-    return head("Ses", "Panelde ses simgesinin üstünde fare tekerleğini çevirerek de ayarlayabilirsiniz.") +
+    return head("Ses", "Kısayol: paneldeki ses simgesinin üstünde fare tekerleğini çevir.") +
       `<div class="card slider">${icon(a.muted ? "mute" : "volume")}<input type="range" id="vol" min="0" max="150" value="${a.volume}">
         <span class="val" id="volv">${a.volume}%</span><button class="btn small" id="mute">${a.muted ? "Sesi aç" : "Sessiz"}</button></div>
-       <p class="muted" style="margin-top:12px">Çıkış ve giriş aygıtlarını seçmek için Mağaza'dan "pavucontrol" kurulu; menüde "PulseAudio Ses Denetimi" olarak bulunur.</p>`;
+       <p class="muted" style="margin-top:12px">Hoparlör ya da kulaklık seçmek için menüdeki "Ses Ayarları"nı aç.</p>`;
   },
   async ekran() {
     const d = await P.call("display.list");
     if (!d.outputs.length) return head("Ekran", "Ekran bilgisi alınamadı.");
-    return head("Ekran", "Çözünürlüğü değiştirin. Değişiklik hemen uygulanır.") + d.outputs.map(o => `
+    return head("Ekran", "Çözünürlük hemen değişir; beğenmezsen eskisini seçmen yeter.") + d.outputs.map(o => `
       <div class="card list"><div class="item">${icon("display")}<div class="grow"><b>${P.esc(o.name)}</b><div class="muted">Şu an ${o.current}</div></div>
       <select class="field" style="width:180px" data-out="${P.esc(o.name)}">${o.modes.map(m => `<option${m === o.current ? " selected" : ""}>${m}</option>`).join("")}</select></div></div>`).join("");
   },
   async klavye() {
-    return head("Klavye", "Klavye düzeni. Seçiminiz bir sonraki açılışta da hatırlanır.") +
+    return head("Klavye", "Seçtiğin düzen bir sonraki açılışta da hatırlanır.") +
       `<div class="card">${Object.entries(conf.keyboards).map(([k, n]) => `<div class="radio${k === conf.keyboard ? " on" : ""}" data-kb="${k}"><span class="o"></span>${n}</div>`).join("")}</div>`;
   },
   async sistem() {
     const s = await P.call("sys.stats");
     const pct = Math.round(100 * s.mem_used_mb / s.mem_total_mb);
-    return head("Sistem", "Bilgisayarınızın durumu.") +
+    return head("Sistem", "Bilgisayarın şu an nasıl?") +
       `<div class="card kv">
         <dt>Bellek (RAM)</dt><dd>${s.mem_used_mb} MB / ${s.mem_total_mb} MB kullanılıyor<div class="meter"><i style="width:${pct}%"></i></div></dd>
         <dt>İşlemci</dt><dd>%${s.cpu} kullanım</dd>
@@ -70,8 +74,8 @@ const VIEWS = {
       <h2>Hakkında</h2>
       <div class="card about"><img src="img/logo.png" alt=""><div>
         <h1 style="font-size:20px">Pianist ${P.esc(conf.version)}</h1>
-        <p class="muted">Debian 13 tabanlı hafif masaüstü · Pianist Desktop</p>
-        <p style="margin-top:8px"><b>Pianist — sysEthan1 tarafından geliştirildi.</b></p>
+        <p class="muted">Debian 13 üstüne, az kaynakla çok iş için.</p>
+        <p style="margin-top:8px">sysEthan1 tarafından geliştirildi.</p>
         <p class="muted">github.com/sysEthan1/pianist · GPL-3.0-or-later</p></div></div>`;
   },
 };
@@ -124,7 +128,7 @@ $("#main").addEventListener("click", async e => {
 async function join(ssid, password) {
   P.toast(`${ssid} ağına bağlanılıyor…`);
   const r = await P.call("wifi.connect", { ssid, password });
-  P.toast(r.ok ? `Bağlandı: ${ssid}` : `Bağlanamadı. Şifreyi kontrol edin.`);
+  P.toast(r.ok ? `${ssid} ağına bağlandın` : `Bağlanamadı. Şifreyi bir daha dener misin?`);
   if (section === "ag") show();
 }
 $("#main").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.closest(".pw")) e.target.closest(".pw").querySelector("[data-join]").click(); });

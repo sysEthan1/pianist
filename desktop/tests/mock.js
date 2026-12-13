@@ -27,7 +27,8 @@
     okyanus: { name: "Okyanus", dark: true, bg: "#101a24", panel: "#15222f", card: "#1d2d3d", text: "#e3edf6", muted: "#93a9bd", accent: "#5cb8e6", accent2: "#e6a35c" },
     kehribar: { name: "Kehribar", dark: false, bg: "#f6efe3", panel: "#fcf7ee", card: "#fffdf8", text: "#2d241a", muted: "#7a6a58", accent: "#c26a2b", accent2: "#5a7d4b" },
   };
-  let conf = { theme: window.MOCK_THEME || "gece", wallpaper: "", pins: ["firefox-esr.desktop", "pcmanfm.desktop", "debian-uxterm.desktop", "vlc.desktop"], keyboard: "tr", themes, user: "Ethan", version: "0.3.0", live: true, dnd: false,
+  if (window.MOCK_THEMES) Object.keys(themes).forEach(k => delete themes[k]), Object.assign(themes, window.MOCK_THEMES);
+  let conf = { theme: window.MOCK_THEME || "nocturne", wallpaper: "", pins: ["firefox-esr.desktop", "pcmanfm.desktop", "debian-uxterm.desktop", "vlc.desktop"], keyboard: "tr", themes, user: "Ethan", version: "0.3.0", live: true, dnd: false,
     keyboards: { tr: "Türkçe Q", "tr-f": "Türkçe F", us: "İngilizce (ABD)", gb: "İngilizce (Birleşik Krallık)", de: "Almanca", fr: "Fransızca" } };
   const featured = [
     ["Firefox ESR", "İnternet tarayıcısı", "internet", "apt", "firefox-esr", "browser", true],
@@ -83,7 +84,8 @@
         { ssid: "Ev_WiFi", signal: 86, secure: true, active: true }, { ssid: "Komşu_5G", signal: 61, secure: true, active: false },
         { ssid: "Kafe Misafir", signal: 40, secure: false, active: false }] };
       case "display.list": return { outputs: [{ name: "Virtual-1", modes: ["1920x1080", "1600x900", "1280x800", "1024x768"], current: "1280x800" }] };
-      case "wallpapers.list": return Object.keys(themes).map(t => ({ path: `/tmp/wp/${t}.png`, name: themes[t].name }));
+      case "wallpapers.list": return window.MOCK_WALLS || [];
+      case "theme.set": if (args.theme) conf.theme = args.theme; return { ok: true, theme: conf.theme, wallpaper: conf.wallpaper };
       case "ai.conf": return ai;
       case "ai.chat": return { ok: true, text: "Bilgisayarınızda şu an 3,9 GB RAM'in yaklaşık 412 MB'ı kullanılıyor; bu oldukça az. Hangi programların ne kadar kullandığını görmek isterseniz aşağıdaki düğmeye basabilirsiniz.", actions: [{ id: "bellek", label: "RAM kullanımını göster" }] };
       case "ai.run": return { ok: true, output: "RAM        3920 MB    412 MB   3508 MB\n\n  66.9  Xorg\n  58.2  WebKitWebProcess\n  31.0  pianist-desktop" };

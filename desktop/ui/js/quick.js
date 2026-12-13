@@ -43,7 +43,7 @@ async function notes() {
     <div class="n">${P.iconHTML(n.icon, n.app)}
       <div class="b"><div class="h"><span class="ellipsis">${P.esc(n.app)}</span><span>${n.time}</span></div>
       <b>${P.esc(n.summary)}</b>${n.body ? `<p>${P.esc(n.body)}</p>` : ""}</div></div>`).join("")
-    : `<div class="empty">${icon("bell")}<br>Yeni bildirim yok</div>`;
+    : `<div class="empty">${icon("bell")}<br>Sessiz. Yeni bildirim yok.</div>`;
 }
 
 async function refresh() {
@@ -82,6 +82,6 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") P.call("shel
 // çift tıkla: ağ ayarları
 $("#tiles").addEventListener("dblclick", e => { if (e.target.closest("[data-t=wifi]")) P.call("shell.open", { app: "settings", query: "ag" }); });
 
-P.on("quick-shown", refresh);
+P.on("quick-shown", () => { refresh(); P.call("shell.notes.seen"); });
 P.on("notes-changed", notes);
 P.ready.then(() => { refresh(); setInterval(clock, 10000); });

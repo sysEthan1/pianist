@@ -7,9 +7,15 @@ from playwright.sync_api import sync_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
 UI = os.path.join(HERE, "..", "ui")
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/tmp/preview"
-THEME = sys.argv[2] if len(sys.argv) > 2 else "gece"
+THEME = sys.argv[2] if len(sys.argv) > 2 else "nocturne"
 os.makedirs(OUT, exist_ok=True)
-MOCK = open(os.path.join(HERE, "mock.js")).read()
+sys.path.insert(0, os.path.join(HERE, ".."))
+import backend  # noqa: E402
+import json  # noqa: E402
+WP = os.path.abspath(os.path.join(HERE, "..", "..", "config/includes.chroot/usr/share/pianist/wallpapers"))
+walls = [{"path": f"{WP}/{k}.png", "thumb": f"{WP}/{k}-thumb.png", "name": t["name"]} for k, t in backend.THEMES.items()]
+MOCK = (f"window.MOCK_THEMES={json.dumps(backend.THEMES)};window.MOCK_WALLS={json.dumps(walls)};"
+        + open(os.path.join(HERE, "mock.js")).read())
 FAILED = []
 
 def shot(page_name, w, h, name, before=None):

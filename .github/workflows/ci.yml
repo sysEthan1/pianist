@@ -40,7 +40,7 @@ jobs:
       - name: Arayüz (Chrome'da sahte verilerle, JS hatası olmamalı)
         run: |
           pip install --quiet playwright
-          python3 desktop/tests/preview.py preview gece
+          python3 desktop/tests/preview.py preview nocturne
 
       - name: .deb paketi
         run: |

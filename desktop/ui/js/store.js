@@ -29,15 +29,15 @@ function renderSection() {
   renderNav();
   let html = "";
   if (section === "kesfet") {
-    html = `<div class="card hero"><img src="img/logo.png" alt=""><div><h1>Pianist'e hoş geldin</h1>
-      <p>Debian'ın 60.000 paketi, Flathub uygulamaları ve Pianist Kullanıcı Deposu (pur) tek yerde. Kur'a bas, gerisini pie halleder.</p></div></div>`;
+    html = `<div class="card hero"><img src="img/logo.png" alt=""><div><h1>Bugün ne çalalım?</h1>
+      <p>Debian'ın 60.000 paketi, Flathub ve pur aynı rafta. Birini seç, Kur'a bas; gerisini pie halleder.</p></div><div class="keys-strip"></div></div>`;
     for (const [k, n] of SECTIONS.slice(1)) {
       const items = featured.filter(f => f.category === k).slice(0, 4);
       if (items.length) html += `<h2>${n}</h2><div class="cards">${items.map(card).join("")}</div>`;
     }
   } else {
     const [, name] = SECTIONS.find(s => s[0] === section);
-    html = `<h1>${name}</h1><p class="lead">Pianist için seçilmiş uygulamalar. Aradığın yoksa yukarıdan ara.</p>
+    html = `<h1>${name}</h1><p class="lead">Elle seçtiklerimiz. Aradığın burada yoksa yukarıdan ara.</p>
       <div class="cards">${featured.filter(f => f.category === section).map(card).join("")}</div>`;
   }
   $("#content").innerHTML = html;
@@ -49,7 +49,7 @@ async function search(q) {
   const res = await P.call("store.search", { q });
   if (q !== lastQuery) return;
   $("#content").innerHTML = `<h1>“${P.esc(q)}” için sonuçlar</h1><p class="lead">${res.length} sonuç</p>` +
-    (res.length ? `<div class="cards">${res.map(card).join("")}</div>` : `<div class="empty">Hiçbir kaynakta bulunamadı. Farklı bir kelime deneyin.</div>`);
+    (res.length ? `<div class="cards">${res.map(card).join("")}</div>` : `<div class="empty">Hiçbir rafta yok. Başka bir kelimeyle dene; İngilizcesi çoğu zaman işe yarar.</div>`);
 }
 
 $("#nav").addEventListener("click", e => {
@@ -68,7 +68,7 @@ $("#content").addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const c = b.closest(".app-card");
   const r = await P.call("store.action", { action: b.dataset.act, source: c.dataset.src, pkg: c.dataset.pkg });
-  P.toast(r.ok ? "Terminal penceresi açıldı: şifreniz istenebilir. Bitince Yenile'ye basın." : (r.error || "Başlatılamadı"));
+  P.toast(r.ok ? "Terminalde başladı. Bitince bu pencereye dön, liste kendini yeniler." : (r.error || "Başlatılamadı"));
 });
 $("#upd").addEventListener("click", async () => {
   if (lastQuery) return search(lastQuery);
@@ -78,7 +78,7 @@ $("#upd").addEventListener("click", async () => {
 
 $("#sicon").innerHTML = icon("search");
 $("#upd").innerHTML = `${icon("refresh")}Her şeyi güncelle`;
-$("#note").innerHTML = `${icon("info")}<span>Kurulum ve kaldırma, ne yapıldığını görebilmeniz için terminal penceresinde yapılır. Yönetici şifreniz sorulabilir.</span>`;
+$("#note").innerHTML = `${icon("info")}<span>Kurulumlar bir terminal penceresinde yapılır; ne olup bittiğini görürsün. Şifren sorulabilir.</span>`;
 P.on("query", d => { $("#q").value = d.q; search(d.q); });
 window.addEventListener("focus", async () => { if (!lastQuery) { featured = await P.call("store.featured"); renderSection(); } });
 P.ready.then(async () => {

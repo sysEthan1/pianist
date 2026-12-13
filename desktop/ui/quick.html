@@ -13,13 +13,13 @@
   .top .bat { color: var(--muted); font-size: 13px; display: flex; gap: 6px; align-items: center; }
   .sec { padding: 8px 18px; }
   .sl { display: flex; align-items: center; gap: 12px; height: 42px; }
-  .sl .ib { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; flex: none; }
+  .sl .ib { width: 34px; height: 34px; border-radius: var(--r-sm); display: grid; place-items: center; cursor: pointer; flex: none; }
   .sl .ib:hover { background: var(--hover); }
   .sl .ib.off { color: var(--muted); }
   input[type=range] { flex: 1; accent-color: var(--accent); }
   .sl .v { width: 40px; text-align: right; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .tile { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--card);
+  .tile { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--r-md); background: var(--card);
           border: 1px solid var(--line); cursor: pointer; min-width: 0; }
   .tile:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
   .tile.on { background: var(--soft); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
@@ -29,7 +29,7 @@
   .nh { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px 6px; border-top: 1px solid var(--line); margin-top: 8px; }
   .nh h3 { font-size: 13px; }
   #notes { flex: 1; overflow-y: auto; padding: 0 12px 12px; }
-  .n { display: flex; gap: 10px; padding: 10px; border-radius: 12px; }
+  .n { display: flex; gap: 10px; padding: 10px; border-radius: var(--r-md); }
   .n:hover { background: var(--hover); }
   .n .app-icon { width: 32px; height: 32px; border-radius: 8px; font-size: 14px; }
   .n .b { min-width: 0; flex: 1; }
@@ -39,6 +39,7 @@
 </style>
 </head>
 <body data-page="quick">
+  <div class="keys-strip"></div>
   <div class="top">
     <div><div class="t" id="time"></div><div class="d" id="date"></div></div>
     <div class="bat" id="bat"></div>

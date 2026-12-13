@@ -137,9 +137,9 @@ class Shell(Gtk.Application):
         w.connect("state-changed", lambda *a: self.push_windows())
 
     def live_welcome(self):
-        self.notify_local("Pianist'e hoş geldiniz",
-                          "Bu canlı oturumda yaptığınız değişiklikler kapatınca silinir. "
-                          "Diske kurmak için başlat menüsünde \"Pianist'i Kur\"u seçin.",
+        self.notify_local("Hoş geldin",
+                          "Bu canlı oturumda yaptıkların bilgisayarı kapatınca gider. "
+                          "Kalıcı olsun istersen menüden \"Pianist'i Kur\"u seç.",
                           icon="/usr/share/pixmaps/pianist.png", timeout=12000)
         return False
 
@@ -249,8 +249,11 @@ class Shell(Gtk.Application):
             return {"ok": True}
         # bildirimler
         if cmd == "shell.notes":
-            self.unread = 0; self.push_notes()
             return {"items": self.notes, "dnd": backend.load_conf().get("dnd", False)}
+        if cmd == "shell.notes.seen":      # hızlı ayarlar açıldı: bildirimler okundu
+            self.unread = 0
+            self.emit("notes", {"unread": 0, "count": len(self.notes)}, ["panel"])
+            return {"ok": True}
         if cmd == "shell.notes.clear":
             self.notes = []; self.unread = 0; self.push_notes(); return {"ok": True}
         if cmd == "shell.toast.ready":     # bildirim sayfası yüklendi: bekleyenleri al
@@ -516,22 +519,18 @@ class Shell(Gtk.Application):
         self.notify_closed(nid, 2)
 
     def ensure_toasts(self):
+        """Bildirim balonları: pencere yöneticisinin yönetmediği bir açılır pencere (araç ipucu gibi).
+        Böylece her zaman tam istenen yerde ve en üstte görünür, odak çalmaz."""
         if "toasts" in self.windows:
             return
-        win = Gtk.Window(type=Gtk.WindowType.TOPLEVEL, title="Pianist Bildirimler")
-        win.set_decorated(False)
-        win.set_type_hint(Gdk.WindowTypeHint.NOTIFICATION)
-        win.set_skip_taskbar_hint(True); win.set_skip_pager_hint(True)
-        win.set_keep_above(True); win.stick()
-        win.set_accept_focus(False)
+        win = Gtk.Window(type=Gtk.WindowType.POPUP)
         win.set_default_size(TOAST_W, 1)
         self.toasts_ready = False
         view = self.make_view("toasts.html")
         self.views["toasts"] = view
         win.add(view)
         self.windows["toasts"] = win
-        self.add_window(win)
-        win.realize()                  # gösterilmeden de sayfa yüklensin ve çizilebilsin
+        win.realize()                  # gösterilmeden de sayfa yüklensin
         view.realize()
 
     def size_toasts(self, height):
@@ -542,12 +541,11 @@ class Shell(Gtk.Application):
         if height <= 0:
             win.hide(); return
         g = self.geometry()
+        win.set_size_request(TOAST_W, height)
         win.resize(TOAST_W, height)
         win.move(g.x + g.width - TOAST_W - GAP, g.y + g.height - PANEL_H - height - GAP)
-        if not win.get_visible():
-            win.show_all()
-            win.get_window().raise_()
-        log("bildirim balonu gösteriliyor, yükseklik", height)
+        win.show_all()
+        win.get_window().raise_()
 
 
 if __name__ == "__main__":

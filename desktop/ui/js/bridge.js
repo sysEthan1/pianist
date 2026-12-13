@@ -30,9 +30,17 @@
       if (conf.themes) themes = conf.themes;
       const t = themes && themes[conf.theme];
       if (!t) return;
-      const s = document.documentElement.style;
+      const root = document.documentElement, s = root.style;
       for (const k of ["bg", "panel", "card", "text", "muted", "accent", "accent2"]) s.setProperty(`--${k}`, t[k]);
-      document.documentElement.dataset.dark = t.dark ? "1" : "0";
+      const r = t.radius ?? 14;
+      s.setProperty("--radius", r + "px");
+      s.setProperty("--r-sm", Math.round(r * .7) + "px");
+      s.setProperty("--r-md", Math.round(r * .85) + "px");
+      s.setProperty("--r-lg", Math.round(r * 1.15) + "px");
+      s.setProperty("--pill", r >= 8 ? "99px" : r + "px");
+      s.setProperty("--font", { serif: 'var(--font-serif)', mono: 'var(--font-mono)' }[t.font] || 'var(--font-sans)');
+      root.dataset.dark = t.dark ? "1" : "0";
+      root.dataset.texture = t.texture || "none";
     },
     toast(text) {
       let el = document.querySelector(".toast");

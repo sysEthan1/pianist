@@ -33,21 +33,53 @@ def clean_markup(text):
     return text
 
 DEFAULTS = {
-    "theme": "gece",
-    "wallpaper": "/usr/share/pianist/wallpapers/gece.png",
+    "theme": "nocturne",
+    "wallpaper": "/usr/share/pianist/wallpapers/nocturne.png",
     "pins": ["firefox-esr.desktop", "pcmanfm.desktop", "debian-uxterm.desktop"],
     "keyboard": "tr",
     "clock24": True,
 }
 
+# Temalar. radius: köşe yuvarlaklığı (px), font: sans | serif | mono, texture: none | paper | grain | staff
 THEMES = {
-    "gece":    {"name": "Gece",    "dark": True,  "bg": "#1b1a24", "panel": "#24222f", "card": "#2e2b3b", "text": "#ece9f2", "muted": "#a29db3", "accent": "#c79a4b", "accent2": "#7d5aa6"},
-    "fildisi": {"name": "Fildişi", "dark": False, "bg": "#f4f1ea", "panel": "#fbf9f4", "card": "#ffffff", "text": "#26232e", "muted": "#6f6a78", "accent": "#7d5aa6", "accent2": "#c79a4b"},
-    "grafit":  {"name": "Grafit",  "dark": True,  "bg": "#17191c", "panel": "#202327", "card": "#2a2e33", "text": "#e8eaed", "muted": "#9aa0a6", "accent": "#8ab4f8", "accent2": "#5f6368"},
-    "orman":   {"name": "Orman",   "dark": True,  "bg": "#141b17", "panel": "#1b241f", "card": "#24302a", "text": "#e6efe9", "muted": "#9db3a5", "accent": "#7fc28f", "accent2": "#c79a4b"},
-    "okyanus": {"name": "Okyanus", "dark": True,  "bg": "#101a24", "panel": "#15222f", "card": "#1d2d3d", "text": "#e3edf6", "muted": "#93a9bd", "accent": "#5cb8e6", "accent2": "#e6a35c"},
-    "kehribar":{"name": "Kehribar","dark": False, "bg": "#f6efe3", "panel": "#fcf7ee", "card": "#fffdf8", "text": "#2d241a", "muted": "#7a6a58", "accent": "#c26a2b", "accent2": "#5a7d4b"},
+    "nocturne": {"name": "Nocturne",    "note": "Gece yarısı, mum ışığında bir piyano",
+                 "dark": True,  "bg": "#1b1a24", "panel": "#24222f", "card": "#2e2b3b", "text": "#ece9f2", "muted": "#a29db3",
+                 "accent": "#c79a4b", "accent2": "#7d5aa6", "radius": 14, "font": "sans", "texture": "none"},
+    "fildisi":  {"name": "Fildişi",     "note": "Tuşların rengi, sabah ışığı",
+                 "dark": False, "bg": "#f3efe6", "panel": "#faf7f1", "card": "#fffdf9", "text": "#2a2530", "muted": "#736c7a",
+                 "accent": "#7d5aa6", "accent2": "#c79a4b", "radius": 12, "font": "sans", "texture": "paper"},
+    "abanoz":   {"name": "Abanoz",      "note": "Siyah tuşlar ve kırmızı keçe",
+                 "dark": True,  "bg": "#121112", "panel": "#1a191a", "card": "#232123", "text": "#eeeae6", "muted": "#9a948f",
+                 "accent": "#c8433a", "accent2": "#e9e3da", "radius": 6, "font": "sans", "texture": "grain"},
+    "nota":     {"name": "Nota Kâğıdı", "note": "Mürekkep, porte ve kurşun kalem",
+                 "dark": False, "bg": "#fbfaf6", "panel": "#ffffff", "card": "#ffffff", "text": "#1d2733", "muted": "#66717d",
+                 "accent": "#2f5d8a", "accent2": "#b23a48", "radius": 3, "font": "serif", "texture": "staff"},
+    "vinil":    {"name": "Vinil",       "note": "Eski plaklar, sıcak lamba",
+                 "dark": True,  "bg": "#1e1712", "panel": "#271e17", "card": "#31261d", "text": "#f2e6d8", "muted": "#b09a85",
+                 "accent": "#e08a3c", "accent2": "#8c4a2f", "radius": 18, "font": "sans", "texture": "grain"},
+    "akustik":  {"name": "Akustik",     "note": "Ladin ağacı ve gitar teli",
+                 "dark": False, "bg": "#efe4d2", "panel": "#f7efe2", "card": "#fcf7ee", "text": "#33281c", "muted": "#7d6c58",
+                 "accent": "#5e7d3b", "accent2": "#b2733a", "radius": 10, "font": "serif", "texture": "paper"},
+    "caz":      {"name": "Caz Kulübü",  "note": "Duman, pirinç ve mavi ışık",
+                 "dark": True,  "bg": "#0f1624", "panel": "#151e2f", "card": "#1c283c", "text": "#e6ecf5", "muted": "#8fa0b8",
+                 "accent": "#d9a441", "accent2": "#3d6fb0", "radius": 12, "font": "sans", "texture": "none"},
+    "serenat":  {"name": "Serenat",     "note": "Akşamüstü, balkon altında bir şarkı",
+                 "dark": False, "bg": "#f7e9e4", "panel": "#fcf3ef", "card": "#fffaf8", "text": "#3a2630", "muted": "#8a6a74",
+                 "accent": "#c4566e", "accent2": "#e39a5c", "radius": 16, "font": "sans", "texture": "paper"},
+    "pastoral": {"name": "Pastoral",    "note": "Beethoven'ın kırları",
+                 "dark": True,  "bg": "#131b16", "panel": "#19241d", "card": "#213026", "text": "#e5eee7", "muted": "#9bb1a2",
+                 "accent": "#86c27a", "accent2": "#d6b25e", "radius": 14, "font": "sans", "texture": "none"},
+    "barkarol": {"name": "Barkarol",    "note": "Kayıkçı şarkısı, dalga sesi",
+                 "dark": True,  "bg": "#0e1a22", "panel": "#13232e", "card": "#1a2e3c", "text": "#e1eef5", "muted": "#8eaabb",
+                 "accent": "#5ec0d8", "accent2": "#e0a85e", "radius": 20, "font": "sans", "texture": "none"},
+    "konsol":   {"name": "Konsol",      "note": "Yeşil ekran, yanıp sönen imleç",
+                 "dark": True,  "bg": "#0a0d0a", "panel": "#0f140f", "card": "#141b14", "text": "#c8f5c8", "muted": "#6fa86f",
+                 "accent": "#59e05c", "accent2": "#2f7a31", "radius": 2, "font": "mono", "texture": "none"},
+    "kehribar": {"name": "Kehribar",    "note": "Bal rengi, eski bir salon",
+                 "dark": False, "bg": "#f5ead6", "panel": "#fbf3e5", "card": "#fffaf1", "text": "#2f2416", "muted": "#7c6950",
+                 "accent": "#b8612a", "accent2": "#5a7d4b", "radius": 12, "font": "sans", "texture": "paper"},
 }
+DEFAULT_THEME = "nocturne"
 
 # --------------------------------------------------------------------- yardımcılar
 def run(args, timeout=10, inp=None):
@@ -79,6 +111,10 @@ def load_conf():
             c.update(json.load(f))
     except (OSError, ValueError):
         pass
+    if c.get("theme") not in THEMES:          # eski sürümden kalan ya da silinmiş tema
+        c["theme"] = DEFAULT_THEME
+    if c.get("wallpaper") and not os.path.isfile(c["wallpaper"]):
+        c["wallpaper"] = os.path.join(WALLPAPERS, c["theme"] + ".png")
     return c
 
 def save_conf(c):
@@ -392,7 +428,12 @@ def keyboard_set(layout):
 def wallpapers():
     items = []
     for p in sorted(glob.glob(os.path.join(WALLPAPERS, "*.png")) + glob.glob(os.path.join(WALLPAPERS, "*.jpg"))):
-        items.append({"path": p, "name": os.path.splitext(os.path.basename(p))[0].replace("-", " ").title()})
+        if p.endswith("-thumb.png"):
+            continue
+        key = os.path.splitext(os.path.basename(p))[0]
+        thumb = os.path.join(WALLPAPERS, key + "-thumb.png")
+        items.append({"path": p, "thumb": thumb if os.path.exists(thumb) else p,
+                      "name": THEMES[key]["name"] if key in THEMES else key.replace("-", " ").title()})
     return items
 
 def apply_wallpaper(path):
@@ -506,7 +547,8 @@ AI_ACTIONS = {
 }
 
 SYSTEM_PROMPT = """Sen Pianist işletim sisteminin yardımcısısın. Pianist, Debian 13 tabanlı hafif bir Linux masaüstüdür.
-Türkçe, kısa ve net cevap ver. Kullanıcı Linux'a yeni olabilir; teknik terimleri açıkla.
+Türkçe, kısa ve samimi cevap ver; kullanıcıya "sen" diye hitap et. Kullanıcı Linux'a yeni olabilir: terimleri
+açıkla ama ders verir gibi konuşma. Bilmediğin bir şeyi uydurma, emin değilsen söyle.
 Paket kurmak için 'pie' kullanılır (yay benzeri): 'pie -S paket' kurar, 'pie -Ss kelime' arar, 'pie' her şeyi günceller.
 Bir işlem yapmayı önermek istersen cevabının sonuna ayrı satırda [[eylem:AD]] yaz. Kullanabileceğin eylemler:
 {actions}

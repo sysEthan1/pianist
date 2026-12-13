@@ -9,9 +9,10 @@
   .bar { display: flex; gap: 10px; align-items: center; margin-bottom: 22px; }
   .bar .search { position: relative; flex: 1; max-width: 520px; }
   .bar .search svg { position: absolute; left: 12px; top: 10px; color: var(--muted); }
-  .bar .search input { padding-left: 40px; border-radius: 99px; }
-  .hero { display: flex; align-items: center; gap: 22px; padding: 22px 26px; margin-bottom: 8px;
-          background: linear-gradient(120deg, color-mix(in srgb, var(--accent2) 45%, var(--card)), var(--card)); }
+  .bar .search input { padding-left: 40px; border-radius: var(--pill); }
+  .hero { position: relative; overflow: hidden; display: flex; align-items: center; gap: 22px; padding: 22px 26px 30px; margin-bottom: 8px;
+          background: color-mix(in srgb, var(--accent2) 16%, var(--card)); }
+  .hero .keys-strip { position: absolute; left: 0; right: 0; bottom: 0; }
   .hero img { width: 72px; height: 61px; image-rendering: pixelated; }
   .hero h1 { font-size: 20px; }
   .hero p { color: var(--muted); max-width: 560px; }
