@@ -1,0 +1,16 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 sysEthan1 — https://github.com/sysEthan1/pianist
+# Ekran görüntüsü: Print = tüm ekran, Shift+Print = alan seç. Resimler/Ekran görüntüleri klasörüne kaydeder, panoya kopyalar.
+dir="$(xdg-user-dir PICTURES 2>/dev/null)"
+[ -n "$dir" ] && [ "$dir" != "$HOME" ] || dir="$HOME/Resimler"
+dir="$dir/Ekran görüntüleri"
+mkdir -p "$dir"
+f="$dir/$(date '+%Y-%m-%d %H.%M.%S').png"
+if [ "$1" = "--area" ]; then
+    maim -s -u "$f" || exit 0          # seçim iptal edildi
+else
+    maim -u "$f" || exit 1
+fi
+xclip -selection clipboard -t image/png -i "$f" 2>/dev/null &
+notify-send -a "Ekran görüntüsü" -i "$f" "Ekran görüntüsü kaydedildi" "$(basename "$f") · panoya da kopyalandı"

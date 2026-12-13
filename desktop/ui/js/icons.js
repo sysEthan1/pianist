@@ -29,6 +29,11 @@ const ICONS = {
   check:    '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   lock:     '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   chip:     '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  sun:      '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  bell:     '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  bellOff:  '<path d="M3 3l18 18"/><path d="M8.5 5.5A6 6 0 0 1 18 11v5l2 2H8M6 11v5l-2 2"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  camera:   '<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  install:  '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 7v6M9 10.5l3 3 3-3M8 20h8"/>',
   user:     '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
 };
 function icon(name, cls = "i") {

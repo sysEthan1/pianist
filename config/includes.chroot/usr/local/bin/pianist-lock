@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 sysEthan1 — https://github.com/sysEthan1/pianist
+# Ekranı kilitler (Super+L). Uykuya geçerken de xss-lock bunu çağırır.
+pgrep -x i3lock >/dev/null && exit 0
+exec i3lock -n -e -c 1b1a24

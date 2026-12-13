@@ -5,3 +5,6 @@ build.log
 kernel/src/
 kernel/out/
 __pycache__/
+pianist-desktop_*.deb
+out/
+preview/

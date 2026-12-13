@@ -16,6 +16,21 @@ AI_CONF = os.path.join(CONF_DIR, "ai.json")
 DATA = os.environ.get("PIANIST_DATA", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data"))
 WALLPAPERS = os.environ.get("PIANIST_WALLPAPERS", "/usr/share/pianist/wallpapers")
 TERMINAL = ["uxterm", "-T"]
+try:
+    VERSION = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "VERSION")).read().strip()
+except OSError:
+    VERSION = "geliştirme"
+
+def is_live():
+    """Canlı (USB/ISO) oturumda mıyız?"""
+    return os.path.isdir("/run/live/medium")
+
+def clean_markup(text):
+    """Bildirim gövdesindeki basit HTML etiketlerini ve varlıklarını temizler."""
+    text = re.sub(r"<[^>]{0,200}>", "", text or "")
+    for a, b in (("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'), ("&apos;", "'"), ("&amp;", "&")):
+        text = text.replace(a, b)
+    return text
 
 DEFAULTS = {
     "theme": "gece",
@@ -129,10 +144,13 @@ def icon_path(name):
 # Menüde gösterilmeyen iç araçlar ve daha anlaşılır adlar
 HIDDEN = {"jgmenu.desktop", "tint2.desktop", "tint2conf.desktop", "pcmanfm-desktop-pref.desktop", "htop.desktop",
           "debian-xterm.desktop", "vim.desktop", "obconf.desktop", "openbox.desktop", "org.freedesktop.IBus.Setup.desktop",
-          "display-im6.q16.desktop", "lxterminal.desktop", "nm-connection-editor.desktop", "feh.desktop"}
+          "display-im6.q16.desktop", "lxterminal.desktop", "nm-connection-editor.desktop", "feh.desktop",
+          "install-debian.desktop", "calamares.desktop", "mpv-gpu.desktop", "xdg-desktop-portal.desktop"}
 RENAME = {"pcmanfm.desktop": "Dosya Yöneticisi", "debian-uxterm.desktop": "Terminal",
           "firefox-esr.desktop": "Firefox", "org.pulseaudio.pavucontrol.desktop": "Ses Ayarları",
-          "pavucontrol.desktop": "Ses Ayarları"}
+          "pavucontrol.desktop": "Ses Ayarları", "org.xfce.mousepad.desktop": "Metin Düzenleyici",
+          "org.xfce.ristretto.desktop": "Resim Görüntüleyici", "xarchiver.desktop": "Arşiv Yöneticisi",
+          "mpv.desktop": "Video Oynatıcı", "pianist-memory.desktop": "Görev Yöneticisi"}
 
 def _parse_desktop(path):
     if os.path.basename(path) in HIDDEN:
@@ -152,6 +170,9 @@ def _parse_desktop(path):
     if only and "Pianist" not in only and "Openbox" not in only:
         return None
     if not e.get("Exec"):
+        return None
+    tryexec = e.get("TryExec")
+    if tryexec and not (os.path.isabs(tryexec) and os.access(tryexec, os.X_OK)) and not shutil.which(tryexec):
         return None
     tr = lambda k: e.get(f"{k}[tr]") or e.get(k, "")
     cats = [c for c in e.get("Categories", "").split(";") if c]
@@ -248,10 +269,35 @@ def power(action):
     cmds = {"poweroff": ["sudo", "-n", "/usr/sbin/poweroff"],
             "reboot": ["sudo", "-n", "/usr/sbin/reboot"],
             "logout": ["openbox", "--exit"],
-            "lock": ["xset", "dpms", "force", "off"]}
+            "lock": ["pianist-lock"]}
     if action not in cmds:
         return {"ok": False, "error": "bilinmeyen eylem"}
     return {"ok": spawn(cmds[action])}
+
+# parlaklık (brightnessctl)
+def brightness_get():
+    code, out = run(["brightnessctl", "-m", "-c", "backlight"], timeout=3)
+    parts = out.strip().split(",")
+    if code or len(parts) < 5:
+        return {"available": False, "value": 0}
+    try:
+        return {"available": True, "value": int(parts[3].rstrip("%"))}
+    except ValueError:
+        return {"available": False, "value": 0}
+
+def brightness_set(value):
+    v = max(5, min(100, int(value)))     # %5'in altına inmesin: ekran kararmasın
+    run(["brightnessctl", "-q", "-c", "backlight", "set", f"{v}%"], timeout=3)
+    return brightness_get()
+
+def wifi_radio(on=None):
+    if on is not None:
+        run(["nmcli", "radio", "wifi", "on" if on else "off"], timeout=8)
+    code, out = run(["nmcli", "radio", "wifi"], timeout=4)
+    return {"available": code == 0, "on": out.strip() == "enabled"}
+
+def screenshot(area=False):
+    return {"ok": spawn(["pianist-screenshot"] + (["--area"] if area else []))}
 
 # ses (PipeWire / wpctl)
 def audio_get():
@@ -561,7 +607,7 @@ def _user():
 
 def _conf_public():
     c = load_conf()
-    return {**c, "themes": THEMES, "keyboards": KEYBOARDS, "user": _user()}
+    return {**c, "themes": THEMES, "keyboards": KEYBOARDS, "user": _user(), "version": VERSION, "live": is_live()}
 
 def _pins_set(pins):
     c = load_conf()
@@ -579,6 +625,11 @@ COMMANDS = {
     "sys.stats":       (lambda: stats(), False),
     "sys.power":       (lambda action: power(action), False),
     "audio.get":       (lambda: audio_get(), False),
+    "brightness.get":  (lambda: brightness_get(), False),
+    "brightness.set":  (lambda value: brightness_set(value), False),
+    "wifi.radio":      (lambda on=None: wifi_radio(on), True),
+    "sys.screenshot":  (lambda area=False: screenshot(bool(area)), False),
+    "sys.install":     (lambda: {"ok": spawn(["pianist-install"])}, False),
     "audio.set":       (lambda volume=None, muted=None: audio_set(volume, muted), False),
     "net.status":      (lambda: net_status(), False),
     "wifi.list":       (lambda: wifi_list(), True),

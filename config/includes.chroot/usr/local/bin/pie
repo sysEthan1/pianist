@@ -23,6 +23,7 @@ VERSION=0.1
 CONF="${PIE_CONF:-/etc/pie.conf}"
 PUR_URL="https://codeload.github.com/sysEthan1/pur/tar.gz/refs/heads/main"
 PUR_LOCAL=/usr/share/pie/pur          # ISO ile gelen tarifler
+PIANIST_REPO="sysEthan1/pianist"      # Pianist Desktop güncellemeleri buradan gelir
 STATE=/var/lib/pie
 NOCONFIRM=0
 PORCELAIN=0
@@ -321,10 +322,30 @@ cmd_refresh() {
     pur_sync
     have flatpak && { msg "flatpak listeleri yenileniyor"; flatpak update --appstream >/dev/null 2>&1; }
 }
+pianist_update() {   # Pianist Desktop'ı GitHub'daki son sürüme günceller
+    local cur url ver tmp
+    cur="$(dpkg-query -W -f='${Version}' pianist-desktop 2>/dev/null)" || return 0
+    have curl || return 0
+    url="$(gh_latest "$PIANIST_REPO" 'pianist-desktop_.*_all\.deb$')"
+    [ -n "$url" ] || return 0
+    ver="$(basename "$url" | sed -E 's/^pianist-desktop_(.*)_all\.deb$/\1/')"
+    if dpkg --compare-versions "$ver" gt "$cur"; then
+        msg "Pianist Desktop güncelleniyor: $cur → $ver"
+        tmp="$(mktemp -d)"
+        if curl -fL --progress-bar -o "$tmp/pianist-desktop.deb" "$url"; then
+            chmod 644 "$tmp/pianist-desktop.deb"
+            root apt-get install -y "$tmp/pianist-desktop.deb" && ok "Pianist Desktop $ver kuruldu (oturumu kapatıp açınca etkin olur)"
+        else
+            warn "Pianist Desktop indirilemedi"
+        fi
+        rm -rf "$tmp"
+    fi
+}
 cmd_upgrade() {
     cmd_refresh
     msg "Sistem güncelleniyor (apt)"
     if [ "$NOCONFIRM" = 1 ]; then root apt-get full-upgrade -y; else root apt-get full-upgrade; fi
+    pianist_update
     pur_upgrade
     have flatpak && { msg "Flatpak uygulamaları güncelleniyor"; flatpak update -y --noninteractive; }
     ok "Sistem güncel"

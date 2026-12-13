@@ -5,6 +5,7 @@
 | | |
 |---|---|
 | Kernel | Linux 6.12 tabanlı **Pianist kernel** (`-pianist`). İsteğe bağlı; derlenmezse Debian kernel'i kullanılır |
+| Sürüm | 0.3 (`VERSION` dosyası) |
 | Taban | Debian 13 "trixie" |
 | Masaüstü | **Pianist Desktop**: Python + WebKitGTK ile yazılmış kendi arayüzü (görev çubuğu, başlat menüsü, Mağaza, Ayarlar, Asistan). Pencereleri Openbox yönetir |
 | Boştaki RAM | ~150–250 MB (GNOME'da ~1 GB) |
@@ -15,13 +16,19 @@
 
 Pianist'in kendi masaüstü arayüzü. Arayüz HTML/CSS/JS ile, sistem tarafı Python ile yazıldı ve WebKitGTK ile çizilir. Pencereleri Openbox yönetir.
 
-- **Görev çubuğu:** ortalanmış; sabitlenen uygulamalar, açık pencereler, RAM göstergesi, ağ, ses (fare tekerleğiyle), pil, saat
+- **Görev çubuğu:** ortalanmış; sabitlenen uygulamalar, açık pencereler, RAM göstergesi, ağ, ses (fare tekerleğiyle), pil, bildirim zili, saat
+- **Hızlı ayarlar** (`Super+A` ya da paneldeki simgeler): ses ve parlaklık kaydırıcıları, Wi-Fi aç/kapat, Rahatsız Etme, ekran görüntüsü, kilit, bildirim merkezi
+- **Bildirimler:** Pianist Desktop kendi bildirim sunucusunu çalıştırır (`notify-send` ve tüm uygulamalar); balonlar sağ altta görünür, geçmiş hızlı ayarlarda tutulur
 - **Başlat menüsü** (`Super` tuşu): arama, sabitlenenler, kategoriler, güç seçenekleri
 - **Uygulama Mağazası:** `pie` için grafik arayüz; Debian, Flathub ve pur'u tek yerde arar. Wine, Android, Java ve Ollama tek tıkla kurulur
 - **Ayarlar:** 6 tema (Gece, Fildişi, Grafit, Orman, Okyanus, Kehribar), duvar kâğıdı, Wi-Fi, ses, ekran çözünürlüğü, klavye, sistem durumu
 - **Pianist Asistan:** yerel Ollama ya da OpenAI, Gemini, Groq, OpenRouter. Önerdiği işlemler (RAM, disk, güncelleme…) yalnızca beyaz listeden seçilir ve kullanıcı onaylamadan çalışmaz. API anahtarları `~/.config/pianist/ai.json` dosyasında yalnızca kullanıcının okuyabileceği şekilde (600) saklanır
 
-**Bellek için:** bütün sayfalar tek bir WebKit sürecini paylaşır; kapatılan pencerelerin sayfaları tamamen atılır. Masaüstü açılamazsa yedek olarak tint2 paneli başlar.
+**Bellek için:** bütün sayfalar tek bir WebKit sürecini paylaşır; kapatılan pencerelerin sayfaları tamamen atılır.
+
+**Kararlılık için:** WebKit süreci çökerse sayfalar kendiliğinden yeniden yüklenir. Kabuk çökerse `pianist-session` onu yeniden başlatır; bir dakikada 3 kez çökerse yedek panel (tint2) açılır. Kayıt: `~/.cache/pianist-desktop.log`.
+
+**Güncelleme:** Pianist Desktop bir `.deb` paketi olarak kurulur (`pianist-desktop`). `pie` her güncellemede GitHub'daki son sürümü kontrol eder ve yenisi varsa kurar.
 
 **Güvenlik:** arayüz yalnızca `desktop/backend.py` içindeki `COMMANDS` tablosundaki komutları çağırabilir. Dış programlar kabuk kullanılmadan, argüman listesiyle çalıştırılır; sayfalar dış adreslere gidemez.
 
@@ -69,10 +76,21 @@ Logo, kuyruklu piyanoda çalan bir piyanistin sade piksel çizimi. Pianist Mini'
 
 | Tuş | Ne yapar |
 |---|---|
-| `Super` (Windows tuşu) | Uygulama menüsü |
-| `Ctrl+Alt+T` | Terminal |
+| `Super` (Windows tuşu) | Başlat menüsü |
+| `Super+A` | Hızlı ayarlar ve bildirimler |
+| `Super+L` | Ekranı kilitle |
 | `Super+E` | Dosya yöneticisi |
-| Ses tuşları | Sesi aç, kıs, kapat |
+| `Ctrl+Alt+T` | Terminal |
+| `Print` / `Shift+Print` | Ekran görüntüsü: tüm ekran / alan seç (Resimler › Ekran görüntüleri, panoya da kopyalanır) |
+| Ses ve parlaklık tuşları | Sesi ve ekran parlaklığını ayarlar |
+
+## Kurulum
+
+Canlı oturumda başlat menüsünden **Pianist'i Kur**'u seçin. Kurulum sihirbazı (Calamares) diski bölümlemekten kullanıcı oluşturmaya kadar her adımda yol gösterir. Kurulumdan sonra sihirbaz kendini sistemden kaldırır.
+
+## Hazır gelen uygulamalar
+
+Firefox (internet ve PDF), Dosya Yöneticisi (USB bellek ve harici diskler otomatik görünür), Metin Düzenleyici, Resim Görüntüleyici, Arşiv Yöneticisi (zip, 7z, rar, tar), Video Oynatıcı (mpv), Terminal, Görev Yöneticisi. Gerisi Mağaza'da.
 
 Terminalde `bellek` komutu RAM'i en çok hangi programların kullandığını gösterir.
 

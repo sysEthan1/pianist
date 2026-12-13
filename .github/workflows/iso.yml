@@ -15,6 +15,7 @@ on:
       - "config/**"
       - "branding/**"
       - "desktop/**"
+      - "VERSION"
       - "tests/**"
       - ".github/workflows/iso.yml"
   workflow_dispatch:
@@ -52,9 +53,10 @@ jobs:
 
       - name: Boyut ve sağlama toplamı
         run: |
-          sudo chown "$(id -u)" pianist-amd64.iso
+          sudo chown "$(id -u)" pianist-amd64.iso pianist-desktop_*_all.deb
           ls -lh pianist-amd64.iso
           sha256sum pianist-amd64.iso > pianist-amd64.iso.sha256
+          ls -l pianist-desktop_*_all.deb
           echo "### Pianist ISO: $(du -h pianist-amd64.iso | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: ISO'yu yükle
@@ -64,6 +66,7 @@ jobs:
           path: |
             pianist-amd64.iso
             pianist-amd64.iso.sha256
+            pianist-desktop_*_all.deb
           retention-days: 14
           compression-level: 0
 
@@ -82,9 +85,9 @@ jobs:
         run: |
           # Sürüm GitHub arayüzünden oluşturulduysa ISO'yu ona ekle, yoksa yeni sürüm aç
           if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            gh release upload "${GITHUB_REF_NAME}" pianist-amd64.iso pianist-amd64.iso.sha256 --clobber
+            gh release upload "${GITHUB_REF_NAME}" pianist-amd64.iso pianist-amd64.iso.sha256 pianist-desktop_*_all.deb --clobber
           else
-            gh release create "${GITHUB_REF_NAME}" pianist-amd64.iso pianist-amd64.iso.sha256 \
+            gh release create "${GITHUB_REF_NAME}" pianist-amd64.iso pianist-amd64.iso.sha256 pianist-desktop_*_all.deb \
               --title "Pianist ${GITHUB_REF_NAME}" \
               --notes "Pianist ${GITHUB_REF_NAME} — Debian 13 tabanlı hafif masaüstü. Kurulum: README."
           fi

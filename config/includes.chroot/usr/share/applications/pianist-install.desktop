@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Pianist'i Kur
+Comment=Pianist'i bilgisayarınıza kurun
+Exec=pianist-install
+TryExec=calamares
+Icon=system-software-install
+Terminal=false
+Categories=System;
+NoDisplay=true

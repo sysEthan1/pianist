@@ -32,8 +32,7 @@ lb config \
     --architectures amd64 \
     --archive-areas "main contrib non-free non-free-firmware" \
     --apt-recommends false \
-    --debian-installer live \
-    --debian-installer-gui false \
+    --debian-installer none \
     --memtest none \
     --firmware-chroot false \
     --firmware-binary false \
@@ -47,12 +46,10 @@ lb config \
 
 cp -a "$HERE"/config/. "$WORK"/config/
 
-# Pianist Desktop -> /usr/lib/pianist-desktop (testler hariç)
-D=config/includes.chroot/usr/lib/pianist-desktop
-mkdir -p "$D" config/includes.chroot/usr/bin
-cp -a "$HERE"/desktop/pianist-desktop "$HERE"/desktop/backend.py "$HERE"/desktop/ui "$HERE"/desktop/data "$D"/
-chmod 755 "$D"/pianist-desktop
-ln -sf /usr/lib/pianist-desktop/pianist-desktop config/includes.chroot/usr/bin/pianist-desktop
+# Pianist Desktop .deb paketi: ISO'ya kurulur, kurulu sistemler "pie" ile günceller
+mkdir -p config/packages.chroot
+DEB="$("$HERE"/desktop/package-deb.sh config/packages.chroot)"
+cp "$DEB" "$HERE"/
 
 # Açılış menüsünde Debian logosu yerine Pianist logosu
 for bl in isolinux grub-pc; do

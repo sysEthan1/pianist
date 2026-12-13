@@ -1,0 +1,10 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 sysEthan1 — https://github.com/sysEthan1/pianist
+# Pianist'i diske kurar (Calamares kurulum sihirbazı). Yalnızca canlı oturumda.
+if [ ! -d /run/live/medium ]; then
+    notify-send -a Pianist "Pianist zaten kurulu" "Kurulum sihirbazı yalnızca USB/ISO'dan açılan canlı oturumda çalışır."
+    exit 0
+fi
+pgrep -x calamares >/dev/null && exit 0
+exec sudo -E calamares

@@ -69,7 +69,7 @@ const VIEWS = {
         <button class="btn" id="store">${icon("store")}Mağazayı aç</button></div>
       <h2>Hakkında</h2>
       <div class="card about"><img src="img/logo.png" alt=""><div>
-        <h1 style="font-size:20px">Pianist 1.0</h1>
+        <h1 style="font-size:20px">Pianist ${P.esc(conf.version)}</h1>
         <p class="muted">Debian 13 tabanlı hafif masaüstü · Pianist Desktop</p>
         <p style="margin-top:8px"><b>Pianist — sysEthan1 tarafından geliştirildi.</b></p>
         <p class="muted">github.com/sysEthan1/pianist · GPL-3.0-or-later</p></div></div>`;
@@ -137,4 +137,5 @@ $("#main").addEventListener("change", async e => {
   }
 });
 
+P.on("query", d => { if (VIEWS[d.q]) { section = d.q; show(); } });
 P.ready.then(c => { conf = c; const q = new URLSearchParams(location.search).get("q"); if (q && VIEWS[q]) section = q; show(); });

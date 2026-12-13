@@ -1,5 +1,8 @@
-# Pianist: masaüstü kabuğu. Açılamazsa ya da çökerse yedek olarak tint2 paneli başlar.
+# Pianist: masaüstü kabuğu. Çökerse pianist-session yeniden başlatır; sık çökerse yedek panel (tint2) açılır.
 mkdir -p "$HOME/.cache"
 setxkbmap tr &
+xdg-user-dirs-update                         # Belgeler, Resimler, İndirilenler...
+# kurulu sistemde: 10 dk boşta ya da uykuya geçerken ekranı kilitle (canlı oturumda kilit yok)
+[ -d /run/live/medium ] || xss-lock -- pianist-lock &
 feh --no-fehbg --bg-fill /usr/share/pianist/wallpaper.png &
-(pianist-desktop 2>"$HOME/.cache/pianist-desktop.log" || exec tint2) &
+pianist-session &

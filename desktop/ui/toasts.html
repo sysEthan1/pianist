@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file:; style-src file: 'unsafe-inline'; img-src file: data:">
+<title>Bildirimler</title>
+<link rel="stylesheet" href="css/base.css">
+<style>
+  html, body { background: var(--bg); }  /* kompozitör yok: saydamlık yerine tema rengi */
+  body { width: 380px; overflow: hidden; }
+  #stack { display: flex; flex-direction: column; gap: 8px; }
+  .toast-card { display: flex; gap: 12px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line);
+                border-left: 3px solid var(--accent); cursor: pointer; animation: in .18s ease-out; }
+  .toast-card.critical { border-left-color: #e0605a; }
+  .toast-card .app-icon { width: 36px; height: 36px; border-radius: 9px; font-size: 15px; }
+  .toast-card .b { flex: 1; min-width: 0; }
+  .toast-card .h { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+  .toast-card b { display: block; font-size: 13px; margin-top: 1px; }
+  .toast-card p { font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .toast-card .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .toast-card .x { color: var(--muted); width: 20px; height: 20px; display: grid; place-items: center; border-radius: 6px; }
+  .toast-card .x:hover { background: var(--hover); color: var(--text); }
+  .toast-card .x svg { width: 14px; height: 14px; }
+  @keyframes in { from { transform: translateY(10px); opacity: 0; } }
+</style>
+</head>
+<body data-page="toasts">
+  <div id="stack"></div>
+<script src="js/icons.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/toasts.js"></script>
+</body>
+</html>

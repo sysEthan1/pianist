@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 sysEthan1 — Pianist Desktop: görev çubuğu
 const P = pianist, $ = s => document.querySelector(s);
-let apps = {}, pins = [], wins = [], menuOpen = false, audio = { volume: 0, muted: false, available: false };
+let apps = {}, pins = [], wins = [], menuOpen = false, unread = 0, audio = { volume: 0, muted: false, available: false };
 
 const stem = id => id.replace(/\.desktop$/, "").replace(/^debian-/, "").toLowerCase();
 function matches(app, w) {   // açık pencere bu uygulamaya mı ait?
@@ -64,13 +64,14 @@ async function status() {
   let html = icon(net.online ? (net.type === "ethernet" ? "ethernet" : "wifi") : "wifiOff");
   if (au.available) html += icon(au.muted ? "mute" : "volume") + `<span class="pct">${au.volume}%</span>`;
   if (st.battery) html += icon("battery") + `<span class="pct">${st.battery.level}%${st.battery.charging ? "⚡" : ""}</span>`;
+  html += `<span class="bell">${icon("bell")}${unread ? `<i>${unread > 9 ? "9+" : unread}</i>` : ""}</span>`;
   $("#status").innerHTML = html;
   $("#status").title = (net.online ? `Bağlı: ${net.name}` : "Bağlantı yok") + " · fare tekerleği: ses";
   const pct = st.mem_total_mb ? Math.round(100 * st.mem_used_mb / st.mem_total_mb) : 0;
   $("#ram").innerHTML = `${icon("chip")}<span>${st.mem_used_mb} MB</span><span class="bar"><i style="width:${pct}%"></i></span>`;
 }
-$("#status").addEventListener("click", () => P.call("shell.open", { app: "settings" }));
-$("#ram").addEventListener("click", () => P.call("shell.open", { app: "settings" }));
+$("#status").addEventListener("click", () => P.call("shell.quick"));
+$("#ram").addEventListener("click", () => P.call("shell.open", { app: "settings", query: "sistem" }));
 $("#assist").innerHTML = icon("spark");
 $("#assist").addEventListener("click", () => P.call("shell.open", { app: "assistant" }));
 $("#status").addEventListener("wheel", async e => {
@@ -82,6 +83,9 @@ $("#status").addEventListener("wheel", async e => {
 
 // --------------------------------------------------------------- olaylar
 P.on("windows", list => { wins = list; render(); });
+P.on("notes", d => { unread = d.unread; status(); });
+P.on("quick-shown", () => $("#status").classList.add("open"));
+P.on("quick-hidden", () => { $("#status").classList.remove("open"); status(); });
 P.on("menu-shown", () => { menuOpen = true; render(); });
 P.on("menu-hidden", async () => { menuOpen = false; pins = (await P.call("conf.get")).pins; render(); });
 

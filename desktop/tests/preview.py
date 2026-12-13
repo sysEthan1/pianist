@@ -10,10 +10,12 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "/tmp/preview"
 THEME = sys.argv[2] if len(sys.argv) > 2 else "gece"
 os.makedirs(OUT, exist_ok=True)
 MOCK = open(os.path.join(HERE, "mock.js")).read()
+FAILED = []
 
 def shot(page_name, w, h, name, before=None):
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--allow-file-access-from-files"])
+        chrome = next((c for c in ("/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser") if os.path.exists(c)), None)
+        b = p.chromium.launch(executable_path=chrome, args=["--allow-file-access-from-files"])
         pg = b.new_page(viewport={"width": w, "height": h})
         errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
@@ -29,11 +31,22 @@ def shot(page_name, w, h, name, before=None):
         b.close()
         real = [e for e in errors if "Failed to load resource" not in e]
         print(name, "HATA:" if real else "ok", real[:3])
+        if real:
+            FAILED.append(name)
 
 if __name__ == "__main__":
     shot("panel.html", 1280, 48, "panel")
     shot("menu.html", 640, 560, "menu")
     shot("menu.html", 640, 560, "menu-ara", lambda pg: pg.fill("#q", "te"))
+    shot("quick.html", 380, 600, "quick")
+    shot("toasts.html", 380, 260, "toasts")
+    shot("store.html", 1040, 700, "store")
+    shot("settings.html", 960, 660, "settings")
+    for sec in ("ag", "ses", "ekran", "klavye", "sistem"):
+        shot("settings.html", 960, 660, "settings-" + sec, lambda pg, sec=sec: pg.click(f"[data-sec={sec}]"))
+    shot("assistant.html", 720, 680, "assistant")
     for p in sys.argv[3:]:
         name, w, h = p.split(":")
         shot(name + ".html", int(w), int(h), name)
+    if FAILED:
+        print("Hatalı sayfalar:", ", ".join(FAILED)); sys.exit(1)

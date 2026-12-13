@@ -71,6 +71,41 @@ class Guvenlik(unittest.TestCase):
         self.assertFalse(b.launch("../../etc/passwd")["ok"])
 
 
+class Yeni03(unittest.TestCase):
+    def test_bildirim_metni_temizlenir(self):
+        self.assertEqual(b.clean_markup("<b>Merhaba</b> &amp; <a href='x'>bağlantı</a>"), "Merhaba & bağlantı")
+
+    def test_tryexec_olmayan_program_gizlenir(self):
+        d = os.path.join(TMP, "apps2"); os.makedirs(d, exist_ok=True)
+        p = os.path.join(d, "kur.desktop")
+        open(p, "w").write("[Desktop Entry]\nType=Application\nName=Kur\nExec=x\nTryExec=boyle-bir-program-yok\n")
+        self.assertIsNone(b._parse_desktop(p))
+        open(p, "w").write("[Desktop Entry]\nType=Application\nName=Kur\nExec=x\nTryExec=sh\n")
+        self.assertIsNotNone(b._parse_desktop(p))
+
+    def test_parlaklik(self):
+        with mock.patch.object(b, "run", return_value=(0, "intel_backlight,backlight,1200,50%,2400\n")):
+            self.assertEqual(b.brightness_get(), {"available": True, "value": 50})
+        with mock.patch.object(b, "run", return_value=(1, "")):
+            self.assertFalse(b.brightness_get()["available"])
+        with mock.patch.object(b, "run", return_value=(0, "")) as r:
+            b.brightness_set(0)            # en az %5: ekran tamamen kararmasın
+            self.assertIn("5%", r.call_args_list[0][0][0])
+
+    def test_wifi_radyo(self):
+        with mock.patch.object(b, "run", return_value=(0, "enabled\n")):
+            self.assertEqual(b.wifi_radio(), {"available": True, "on": True})
+
+    def test_yeni_komutlar_beyaz_listede(self):
+        for c in ("brightness.get", "brightness.set", "wifi.radio", "sys.screenshot", "sys.install"):
+            self.assertIn(c, b.COMMANDS)
+
+    def test_kilit_pianist_lock(self):
+        with mock.patch.object(b, "spawn", return_value=True) as sp:
+            b.power("lock")
+            self.assertEqual(sp.call_args[0][0], ["pianist-lock"])
+
+
 class Ayristirma(unittest.TestCase):
     def test_exec_alan_kodlari(self):
         self.assertEqual(b.exec_args('firefox-esr %u'), ["firefox-esr"])

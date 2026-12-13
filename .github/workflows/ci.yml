@@ -1,0 +1,58 @@
+# Pianist: her gönderimde hızlı testler (ISO derlemeden önce hataları yakalar)
+name: Testler
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Kabuk betikleri (sözdizimi)
+        run: |
+          set -e
+          for f in build.sh kernel/*.sh desktop/package-deb.sh config/hooks/live/*.hook.chroot \
+                   config/includes.chroot/usr/local/bin/* desktop/pianist-session; do
+            head -1 "$f" | grep -q python && continue
+            bash -n "$f" && echo "ok  $f"
+          done
+
+      - name: Python (sözdizimi ve birim testleri)
+        run: |
+          python3 -m py_compile desktop/pianist-desktop desktop/backend.py tests/screenshot.py logo/draw_logo.py
+          python3 desktop/tests/test_backend.py -v
+
+      - name: JavaScript (sözdizimi)
+        run: for f in desktop/ui/js/*.js desktop/tests/mock.js; do node --check "$f" && echo "ok  $f"; done
+
+      - name: JSON dosyaları
+        run: |
+          python3 -c "import json; json.load(open('desktop/data/featured.json'))"
+          for f in config/includes.chroot/etc/xdg/fastfetch/*.jsonc; do
+            python3 -c "import json,re,sys; json.loads(re.sub(r'^//.*','',open(sys.argv[1]).read(),flags=re.M))" "$f"
+          done
+
+      - name: Arayüz (Chrome'da sahte verilerle, JS hatası olmamalı)
+        run: |
+          pip install --quiet playwright
+          python3 desktop/tests/preview.py preview gece
+
+      - name: .deb paketi
+        run: |
+          desktop/package-deb.sh out
+          dpkg-deb -I out/pianist-desktop_*_all.deb
+          dpkg-deb -c out/pianist-desktop_*_all.deb | grep -q usr/lib/pianist-desktop/pianist-desktop
+
+      - name: Önizleme görüntüleri
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arayuz-onizleme
+          path: preview/
+          if-no-files-found: ignore
+          retention-days: 7

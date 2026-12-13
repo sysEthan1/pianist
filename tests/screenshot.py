@@ -34,7 +34,8 @@ def shot(name):
 TR = {"i": "apostrophe", ".": "slash", "/": "shift-7", "-": "equal", " ": "spc"}
 def yaz(text):
     for ch in text:
-        mon("sendkey " + TR.get(ch, ch)); time.sleep(0.08)
+        k = TR.get(ch) or (("shift-" + ch.lower()) if ch.isupper() else ch)
+        mon("sendkey " + k); time.sleep(0.08)
 
 def ara_ac(kelime, ad):                  # Windows tuşu -> menüde ara -> Enter
     mon("sendkey meta_l"); time.sleep(3 * wait)
@@ -54,14 +55,25 @@ mon("sendkey esc"); time.sleep(1)
 ara_ac("magaza", "3-magaza")
 ara_ac("ayar", "4-ayarlar")
 ara_ac("asistan", "5-asistan")
+mon("sendkey meta_l-a")                  # hızlı ayarlar (Super+A)
+time.sleep(4 * wait)
+shot("6-hizli-ayarlar")
+mon("sendkey esc"); time.sleep(1)
 mon("sendkey ctrl-alt-t")                # terminal
 time.sleep(10 * wait)
-shot("6-terminal")
+shot("7-terminal")
 mon("sendkey ctrl-alt-f2")               # 2. konsol: her şey açıkken RAM
 time.sleep(20 * wait)
 yaz("bellek"); mon("sendkey ret"); time.sleep(5 * wait)
-shot("7-bellek")
+shot("8-bellek")
+yaz("notify-send -u critical Pianist Merhaba"); mon("sendkey ret"); time.sleep(2)
+mon("sendkey ctrl-alt-f1"); time.sleep(4 * wait)
+shot("9-bildirim")
+ara_ac("kur", "10-kurulum-ara")          # menüde "kur" -> Pianist'i Kur
+time.sleep(20 * wait)
+shot("11-kurulum-sihirbazi")
+mon("sendkey ctrl-alt-f2"); time.sleep(3 * wait)
 yaz("clear"); mon("sendkey ret")
 yaz("tail -n 30 .cache/pianist-desktop.log"); mon("sendkey ret"); time.sleep(2)
-shot("8-masaustu-gunlugu")
+shot("12-masaustu-gunlugu")
 q.terminate()

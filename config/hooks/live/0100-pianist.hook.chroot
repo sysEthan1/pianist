@@ -86,6 +86,12 @@ cp /etc/xdg/openbox/rc.xml /etc/skel/.config/openbox/rc.xml
 cat > /tmp/kb.xml <<'EOK'
     <keybind key="C-A-t"><action name="Execute"><command>uxterm</command></action></keybind>
     <keybind key="W-e"><action name="Execute"><command>pcmanfm</command></action></keybind>
+    <keybind key="W-a"><action name="Execute"><command>pianist-desktop --quick</command></action></keybind>
+    <keybind key="W-l"><action name="Execute"><command>pianist-lock</command></action></keybind>
+    <keybind key="Print"><action name="Execute"><command>pianist-screenshot</command></action></keybind>
+    <keybind key="S-Print"><action name="Execute"><command>pianist-screenshot --area</command></action></keybind>
+    <keybind key="XF86MonBrightnessUp"><action name="Execute"><command>brightnessctl -q set 5%+</command></action></keybind>
+    <keybind key="XF86MonBrightnessDown"><action name="Execute"><command>brightnessctl -q set 5%-</command></action></keybind>
     <keybind key="Super_L"><action name="Execute"><command>pianist-desktop --menu</command></action></keybind>
     <keybind key="XF86AudioRaiseVolume"><action name="Execute"><command>wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+</command></action></keybind>
     <keybind key="XF86AudioLowerVolume"><action name="Execute"><command>wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-</command></action></keybind>
@@ -96,6 +102,22 @@ mv /tmp/rc.xml /etc/skel/.config/openbox/rc.xml
 rm -f /tmp/kb.xml
 # koyu pencere teması (openbox ile gelir)
 sed -i '0,/<name>Clearlooks<\/name>/s//<name>Onyx<\/name>/' /etc/skel/.config/openbox/rc.xml
+
+# --- Kurulum sihirbazı: Pianist markası ---
+if [ -f /etc/calamares/settings.conf ]; then
+    sed -i 's/^branding:.*/branding: pianist/' /etc/calamares/settings.conf
+fi
+# Debian'ın kendi "Install Debian" girdisi yerine menüde "Pianist'i Kur" var
+rm -f /usr/share/applications/install-debian.desktop /etc/skel/Desktop/install-debian.desktop
+rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop 2>/dev/null || true
+
+# --- Sürüm: Pianist Desktop paketindeki VERSION ---
+V="$(cat /usr/lib/pianist-desktop/VERSION 2>/dev/null || echo 0.3.0)"
+V="${V%.0}"
+sed -i "s/^PRETTY_NAME=.*/PRETTY_NAME=\"Pianist $V\"/; s/^VERSION_ID=.*/VERSION_ID=\"$V\"/; s/^VERSION=.*/VERSION=\"$V\"/" /etc/os-release
+echo "Pianist $V \\n \\l" > /etc/issue
+CB=/etc/calamares/branding/pianist/branding.desc
+[ -f "$CB" ] && sed -i -E "s/^(\s*(version|shortVersion):\s*).*/\1$V/; s/Pianist [0-9.]+/Pianist $V/" "$CB"
 
 # --- Varsayılan uygulama ilişkileri ---
 update-desktop-database /usr/share/applications || true

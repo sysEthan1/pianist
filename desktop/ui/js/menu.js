@@ -10,7 +10,8 @@ const BUILTIN = [   // Pianist'in kendi bölümleri: aramada da çıkar
   { id: "@settings", name: "Ayarlar", comment: "Tema, ağ, ses, ekran, klavye", builtin: "settings", keywords: "ayar tema wifi ses ekran klavye" },
   { id: "@assistant", name: "Pianist Asistan", comment: "Yapay zekâ yardımcısı", builtin: "assistant", keywords: "asistan yapay zeka ai sohbet" },
 ];
-const BICON = { store: "store", settings: "settings", assistant: "spark" };
+const BICON = { store: "store", settings: "settings", assistant: "spark", install: "install" };
+const INSTALL = { id: "@install", name: "Pianist'i Kur", comment: "Pianist'i bilgisayarınıza kurun", builtin: "install", keywords: "kur kurulum yukle install disk" };
 
 const norm = s => (s || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i");
 const iconOf = a => a.builtin ? `<div class="app-icon letter">${icon(BICON[a.builtin])}</div>` : P.iconHTML(a.icon, a.name);
@@ -55,6 +56,7 @@ function render() {
 
 function open(a) {
   if (!a) return;
+  if (a.builtin === "install") { P.call("sys.install"); return P.call("shell.menu", { show: false }); }
   if (a.query !== undefined) P.call("shell.open", { app: "store", query: a.query });
   else if (a.builtin) P.call("shell.open", { app: a.builtin });
   else { P.call("apps.launch", { id: a.id }); P.call("shell.menu", { show: false }); }
@@ -102,6 +104,7 @@ $("#sicon").innerHTML = icon("search");
 $("#av").innerHTML = icon("user");
 P.on("menu-shown", () => { $("#q").value = ""; sel = 0; cat = "hepsi"; render(); $("#body").scrollTop = 0; $("#q").focus(); });
 P.ready.then(async conf => {
+  if (conf.live) BUILTIN.unshift(INSTALL);
   pins = conf.pins; $("#uname").textContent = conf.user || "Pianist";
   apps = await P.call("apps.list");
   render(); $("#q").focus();

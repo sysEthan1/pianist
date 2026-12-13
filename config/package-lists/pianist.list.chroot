@@ -74,3 +74,27 @@ gir1.2-wnck-3.0
 dbus-user-session
 # Wi-Fi'ye kullanıcı olarak bağlanmak için (NetworkManager izinleri)
 polkitd
+
+# --- Günlük kullanım ---
+# USB bellek ve harici diskler dosya yöneticisinde görünsün
+udisks2
+gvfs
+# Açıcılar: metin, resim, arşiv, video/müzik (PDF'leri Firefox açar)
+mousepad
+ristretto
+xarchiver
+7zip
+unzip
+mpv
+# Ekran görüntüsü, ekran kilidi, parlaklık, bildirim, kullanıcı klasörleri
+maim
+xclip
+i3lock
+xss-lock
+brightnessctl
+libnotify-bin
+xdg-user-dirs
+
+# --- Grafik kurulum sihirbazı (yalnızca canlı oturumda; kurulumdan sonra kendini kaldırır) ---
+calamares
+calamares-settings-debian

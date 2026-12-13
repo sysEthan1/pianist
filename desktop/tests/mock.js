@@ -27,7 +27,7 @@
     okyanus: { name: "Okyanus", dark: true, bg: "#101a24", panel: "#15222f", card: "#1d2d3d", text: "#e3edf6", muted: "#93a9bd", accent: "#5cb8e6", accent2: "#e6a35c" },
     kehribar: { name: "Kehribar", dark: false, bg: "#f6efe3", panel: "#fcf7ee", card: "#fffdf8", text: "#2d241a", muted: "#7a6a58", accent: "#c26a2b", accent2: "#5a7d4b" },
   };
-  let conf = { theme: window.MOCK_THEME || "gece", wallpaper: "", pins: ["firefox-esr.desktop", "pcmanfm.desktop", "debian-uxterm.desktop", "vlc.desktop"], keyboard: "tr", themes, user: "Ethan",
+  let conf = { theme: window.MOCK_THEME || "gece", wallpaper: "", pins: ["firefox-esr.desktop", "pcmanfm.desktop", "debian-uxterm.desktop", "vlc.desktop"], keyboard: "tr", themes, user: "Ethan", version: "0.3.0", live: true, dnd: false,
     keyboards: { tr: "Türkçe Q", "tr-f": "Türkçe F", us: "İngilizce (ABD)", gb: "İngilizce (Birleşik Krallık)", de: "Almanca", fr: "Fransızca" } };
   const featured = [
     ["Firefox ESR", "İnternet tarayıcısı", "internet", "apt", "firefox-esr", "browser", true],
@@ -55,6 +55,11 @@
     { xid: 2, title: "pianist@pianist: ~", app: "uxterm", icon: "", active: false, minimized: false },
     { xid: 3, title: "Ayarlar", app: "pianist-settings", icon: "", active: false, minimized: false },
   ];
+  const notes = [
+    { id: 3, app: "Pianist", icon: "", summary: "Ekran görüntüsü kaydedildi", body: "Resimler/Ekran görüntüleri/2026-12-13 14.02.png", actions: [], urgency: 1, timeout: -1, time: "14:02" },
+    { id: 2, app: "Firefox", icon: ic("browser"), summary: "İndirme tamamlandı", body: "pianist-amd64.iso (1 GB)", actions: [{ key: "open", label: "Aç" }], urgency: 1, timeout: -1, time: "13:48" },
+    { id: 1, app: "pie", icon: "", summary: "Güncellemeler kuruldu", body: "12 paket güncellendi, Pianist Desktop 0.3.0", actions: [], urgency: 1, timeout: -1, time: "13:30" },
+  ];
   window.PIANIST_MOCK = (cmd, args) => {
     switch (cmd) {
       case "conf.get": return conf;
@@ -65,6 +70,13 @@
       case "audio.get": return { available: true, volume: 65, muted: false };
       case "audio.set": return { available: true, volume: args.volume ?? 65, muted: !!args.muted };
       case "sys.stats": return { mem_total_mb: 3920, mem_used_mb: 412, cpu: 6.5, battery: { level: 82, charging: false } };
+      case "brightness.get": return { available: true, value: 70 };
+      case "brightness.set": return { available: true, value: args.value };
+      case "wifi.radio": return { available: true, on: args.on ?? true };
+      case "shell.dnd": conf.dnd = !!args.on; return { ok: true, dnd: conf.dnd };
+      case "shell.notes": return { dnd: conf.dnd, items: notes };
+      case "shell.toast.ready": return { items: notes.slice(0, 2) };
+      case "shell.toast.size": document.title = "h=" + args.height; return { ok: true };
       case "store.featured": return featured;
       case "store.search": return featured.filter(f => f.name.toLowerCase().includes((args.q || "").toLowerCase())).map(f => ({ ...f, version: "1.0" }));
       case "wifi.list": return { ok: true, networks: [

@@ -3,19 +3,23 @@
 # Copyright (C) 2026 sysEthan1 — https://github.com/sysEthan1/pianist
 """Pianist Desktop kabuğu.
 
-Openbox pencereleri yönetir; bu program panelin (görev çubuğu), başlat menüsünün ve
-Pianist uygulamalarının (Mağaza, Ayarlar, Asistan) arayüzünü WebKitGTK ile çizer.
+Openbox pencereleri yönetir; bu program panelin (görev çubuğu), başlat menüsünün, hızlı ayarların,
+bildirimlerin ve Pianist uygulamalarının (Mağaza, Ayarlar, Asistan) arayüzünü WebKitGTK ile çizer.
 
 RAM için:
   - Tüm sayfalar tek bir WebKit web sürecini paylaşır (related-view).
   - Uygulama pencereleri kapatılınca sayfaları tamamen atılır.
+Kararlılık için:
+  - WebKit süreci çökerse sayfalar yeniden yüklenir; üst üste çökerse kabuk çıkar ve
+    pianist-session onu yeniden başlatır.
 
 Kullanım:
   pianist-desktop              masaüstünü başlatır (zaten çalışıyorsa bir şey yapmaz)
   pianist-desktop --menu       başlat menüsünü aç/kapat
+  pianist-desktop --quick      hızlı ayarları aç/kapat
   pianist-desktop --open X     store | settings | assistant penceresini aç
 """
-import base64, json, os, subprocess, sys, threading
+import base64, json, os, subprocess, sys, threading, time, traceback
 
 import gi
 gi.require_version("Gtk", "3.0")
@@ -31,12 +35,36 @@ import backend  # noqa: E402
 
 UI = os.path.join(HERE, "ui")
 PANEL_H = 48
-MENU_W, MENU_H = 640, 560
-APPS = {  # Pianist uygulamaları: sayfa, başlık, boyut
+GAP = 8
+POPUPS = {   # açılır pencereler: sayfa, genişlik, yükseklik, yerleşim
+    "menu":  ("menu.html", 640, 560, "center"),
+    "quick": ("quick.html", 380, 600, "right"),
+}
+APPS = {     # Pianist uygulamaları: sayfa, başlık, boyut
     "store":     ("store.html",     "Uygulama Mağazası", 1040, 700),
     "settings":  ("settings.html",  "Ayarlar",           960, 660),
     "assistant": ("assistant.html", "Pianist Asistan",   720, 680),
 }
+TOAST_W = 380
+
+NOTIFY_XML = """<node><interface name="org.freedesktop.Notifications">
+ <method name="GetCapabilities"><arg direction="out" type="as"/></method>
+ <method name="Notify">
+  <arg direction="in" type="s"/><arg direction="in" type="u"/><arg direction="in" type="s"/>
+  <arg direction="in" type="s"/><arg direction="in" type="s"/><arg direction="in" type="as"/>
+  <arg direction="in" type="a{sv}"/><arg direction="in" type="i"/><arg direction="out" type="u"/>
+ </method>
+ <method name="CloseNotification"><arg direction="in" type="u"/></method>
+ <method name="GetServerInformation">
+  <arg direction="out" type="s"/><arg direction="out" type="s"/><arg direction="out" type="s"/><arg direction="out" type="s"/>
+ </method>
+ <signal name="NotificationClosed"><arg type="u"/><arg type="u"/></signal>
+ <signal name="ActionInvoked"><arg type="u"/><arg type="s"/></signal>
+</interface></node>"""
+
+
+def log(*a):
+    print(time.strftime("%H:%M:%S"), *a, file=sys.stderr, flush=True)
 
 
 class Shell(Gtk.Application):
@@ -49,6 +77,14 @@ class Shell(Gtk.Application):
         self.ucm = None
         self.wnck_icons = {}
         self.started = False
+        self.crashes = []      # WebKit çökme zamanları
+        # bildirimler
+        self.bus = None
+        self.notes = []        # geçmiş (en yeni başta)
+        self.next_id = 1
+        self.unread = 0
+        self.toasts_ready = False
+        self.toast_queue = []  # sayfa yüklenmeden gelen bildirimler
 
     # ------------------------------------------------------------ başlangıç
     def do_command_line(self, cmdline):
@@ -62,7 +98,9 @@ class Shell(Gtk.Application):
             self.hold()
             self.start()
         if "--menu" in args:
-            self.toggle_menu()
+            self.toggle_popup("menu")
+        if "--quick" in args:
+            self.toggle_popup("quick")
         if "--open" in args:
             i = args.index("--open")
             if i + 1 < len(args):
@@ -88,10 +126,21 @@ class Shell(Gtk.Application):
         for w in self.screen.get_windows():
             self.watch_window(self.screen, w)
         Gdk.Screen.get_default().connect("monitors-changed", lambda *a: self.place_panel())
+        self.start_notifications()
+        if backend.is_live():
+            GLib.timeout_add_seconds(6, self.live_welcome)
+        log("Pianist Desktop başladı", backend.VERSION)
 
     def watch_window(self, _screen, w):
         w.connect("name-changed", lambda *a: self.push_windows())
         w.connect("state-changed", lambda *a: self.push_windows())
+
+    def live_welcome(self):
+        self.notify_local("Pianist'e hoş geldiniz",
+                          "Bu canlı oturumda yaptığınız değişiklikler kapatınca silinir. "
+                          "Diske kurmak için başlat menüsünde \"Pianist'i Kur\"u seçin.",
+                          icon="/usr/share/pixmaps/pianist.png", timeout=12000)
+        return False
 
     # ------------------------------------------------------------ web görünümleri
     def make_view(self, page, query=""):
@@ -110,11 +159,22 @@ class Shell(Gtk.Application):
             view = WebKit2.WebView(related_view=self.panel_view, user_content_manager=self.ucm, settings=settings)
         view.connect("decide-policy", self.on_policy)
         view.connect("context-menu", lambda *a: True)          # sağ tık menüsü kapalı
+        view.connect("web-process-terminated", self.on_web_crash)
         uri = GLib.filename_to_uri(os.path.join(UI, page), None)
         if query:
             uri += "?q=" + GLib.uri_escape_string(query, None, False)
         view.load_uri(uri)
         return view
+
+    def on_web_crash(self, view, reason):
+        """Web süreci öldü: tüm sayfalar etkilenir (süreç ortak). Yeniden yükle; çok sık olursa çık."""
+        now = time.time()
+        self.crashes = [t for t in self.crashes if now - t < 60] + [now]
+        log("WebKit web süreci sonlandı:", reason, "— son 1 dakikada", len(self.crashes), "kez")
+        if len(self.crashes) > 4:
+            log("Çok sık çöküyor; kabuk yeniden başlatılacak")
+            os._exit(3)                  # pianist-session yeniden başlatır
+        GLib.timeout_add(400, lambda: (view.reload(), False)[1])
 
     def on_policy(self, view, decision, kind):
         """Sayfalar yalnızca yerel dosyaları açabilir; dış bağlantılar tarayıcıda açılır."""
@@ -136,7 +196,12 @@ class Shell(Gtk.Application):
         except Exception:
             return
         if cmd.startswith("shell."):
-            self.reply(page, mid, self.shell_call(cmd, args, page))
+            try:
+                res = self.shell_call(cmd, args if isinstance(args, dict) else {}, page)
+            except Exception as e:      # kabuk asla bir arayüz çağrısı yüzünden çökmesin
+                log("kabuk komutu hatası:", cmd, traceback.format_exc())
+                res = {"error": f"{type(e).__name__}: {e}"}
+            self.reply(page, mid, res)
         elif backend.is_slow(cmd):
             def work():
                 res = backend.call(cmd, args)
@@ -165,7 +230,9 @@ class Shell(Gtk.Application):
 
     def shell_call(self, cmd, args, page):
         if cmd == "shell.menu":
-            self.toggle_menu(args.get("show")); return {"ok": True}
+            self.toggle_popup("menu", args.get("show")); return {"ok": True}
+        if cmd == "shell.quick":
+            self.toggle_popup("quick", args.get("show")); return {"ok": True}
         if cmd == "shell.open":
             self.open_app(args.get("app", ""), str(args.get("query") or "")[:80]); return {"ok": True}
         if cmd == "shell.windows":
@@ -179,6 +246,25 @@ class Shell(Gtk.Application):
         if cmd == "shell.theme":       # tema değişti: tüm sayfalara haber ver
             self.emit("theme", backend.load_conf())
             return {"ok": True}
+        # bildirimler
+        if cmd == "shell.notes":
+            self.unread = 0; self.push_notes()
+            return {"items": self.notes, "dnd": backend.load_conf().get("dnd", False)}
+        if cmd == "shell.notes.clear":
+            self.notes = []; self.unread = 0; self.push_notes(); return {"ok": True}
+        if cmd == "shell.toast.ready":     # bildirim sayfası yüklendi: bekleyenleri al
+            self.toasts_ready = True
+            q, self.toast_queue = self.toast_queue, []
+            return {"items": q}
+        if cmd == "shell.toast.size":
+            self.size_toasts(int(args.get("height", 0))); return {"ok": True}
+        if cmd == "shell.toast.closed":
+            self.notify_closed(int(args.get("id", 0)), int(args.get("reason", 2))); return {"ok": True}
+        if cmd == "shell.toast.action":
+            self.notify_action(int(args.get("id", 0)), str(args.get("key", "default"))); return {"ok": True}
+        if cmd == "shell.dnd":
+            c = backend.load_conf(); c["dnd"] = bool(args.get("on")); backend.save_conf(c)
+            return {"ok": True, "dnd": c["dnd"]}
         return {"error": "bilinmeyen kabuk komutu"}
 
     # ------------------------------------------------------------ panel
@@ -221,50 +307,57 @@ class Shell(Gtk.Application):
                             "-set", "_NET_WM_STRUT_PARTIAL", strut], check=False)
             subprocess.run(["xprop", "-id", str(xid), "-f", "_NET_WM_STRUT", "32c",
                             "-set", "_NET_WM_STRUT", f"0, 0, 0, {bottom}"], check=False)
+        if "toasts" in self.windows:
+            self.size_toasts(self.toast_h)
         return False
 
-    # ------------------------------------------------------------ başlat menüsü
-    def toggle_menu(self, show=None):
-        win = self.windows.get("menu")
+    # ------------------------------------------------------------ açılır pencereler (menü, hızlı ayarlar)
+    def toggle_popup(self, name, show=None):
+        page, w, h, where = POPUPS[name]
+        win = self.windows.get(name)
         if win is None:
-            win = Gtk.Window(title="Pianist Menü")
+            win = Gtk.Window(title="Pianist " + name)
             win.set_decorated(False)
             win.set_type_hint(Gdk.WindowTypeHint.POPUP_MENU)
             win.set_skip_taskbar_hint(True); win.set_skip_pager_hint(True)
             win.set_keep_above(True)
-            win.set_default_size(MENU_W, MENU_H)
-            view = self.make_view("menu.html")
-            self.views["menu"] = view
+            win.set_default_size(w, h)
+            view = self.make_view(page)
+            self.views[name] = view
             win.add(view)
-            win.connect("focus-out-event", lambda *a: (GLib.timeout_add(120, self.hide_menu_if_unfocused), False)[1])
-            win.connect("delete-event", lambda w, e: (w.hide(), True)[1])
-            self.windows["menu"] = win
+            win.connect("focus-out-event", lambda *a: (GLib.timeout_add(120, self.hide_if_unfocused, name), False)[1])
+            win.connect("delete-event", lambda wd, e: (wd.hide(), True)[1])
+            self.windows[name] = win
             self.add_window(win)
-        visible = win.get_visible()
         if show is None:
-            show = not visible
+            show = not win.get_visible()
         if show:
+            for other in POPUPS:      # aynı anda tek açılır pencere
+                if other != name and self.windows.get(other) and self.windows[other].get_visible():
+                    self.toggle_popup(other, False)
             g = self.geometry()
-            win.move(g.x + (g.width - MENU_W) // 2, g.y + g.height - PANEL_H - MENU_H - 8)
+            x = g.x + (g.width - w) // 2 if where == "center" else g.x + g.width - w - GAP
+            win.move(x, g.y + g.height - PANEL_H - h - GAP)
             win.show_all()
             win.present_with_time(GdkX11.x11_get_server_time(win.get_window()) if win.get_window() else 0)
-            self.emit("menu-shown", {}, ["menu", "panel"])
+            self.emit(f"{name}-shown", {}, [name, "panel"])
         else:
             win.hide()
-            self.emit("menu-hidden", {}, ["panel"])
+            self.emit(f"{name}-hidden", {}, ["panel"])
 
-    def hide_menu_if_unfocused(self):
-        win = self.windows.get("menu")
+    def hide_if_unfocused(self, name):
+        win = self.windows.get(name)
         if win and win.get_visible() and not win.is_active():
-            self.toggle_menu(False)
+            self.toggle_popup(name, False)
         return False
 
     # ------------------------------------------------------------ uygulama pencereleri
     def open_app(self, name, query=""):
         if name not in APPS:
             return
-        if self.windows.get("menu") and self.windows["menu"].get_visible():
-            self.toggle_menu(False)
+        for p in POPUPS:
+            if self.windows.get(p) and self.windows[p].get_visible():
+                self.toggle_popup(p, False)
         if name in self.windows:
             self.windows[name].present()
             if query:
@@ -334,6 +427,121 @@ class Shell(Gtk.Application):
                     w.activate(t)
                 return {"ok": True}
         return {"ok": False}
+
+    # ------------------------------------------------------------ bildirimler (org.freedesktop.Notifications)
+    def start_notifications(self):
+        self.toast_h = 0
+        self.node = Gio.DBusNodeInfo.new_for_xml(NOTIFY_XML)
+        Gio.bus_own_name(Gio.BusType.SESSION, "org.freedesktop.Notifications",
+                         Gio.BusNameOwnerFlags.REPLACE | Gio.BusNameOwnerFlags.ALLOW_REPLACEMENT,
+                         self.on_bus, None, lambda *a: log("bildirim adı alınamadı (başka bir bildirim servisi var)"))
+
+    def on_bus(self, conn, _name):
+        self.bus = conn
+        iface = self.node.interfaces[0]
+        if hasattr(conn, "register_object_with_closures"):
+            conn.register_object_with_closures("/org/freedesktop/Notifications", iface, self.on_dbus_call, None, None)
+        else:
+            conn.register_object("/org/freedesktop/Notifications", iface, self.on_dbus_call, None, None)
+
+    def on_dbus_call(self, conn, sender, path, iface, method, params, inv):
+        try:
+            if method == "GetCapabilities":
+                inv.return_value(GLib.Variant("(as)", (["body", "actions", "persistence", "icon-static"],)))
+            elif method == "GetServerInformation":
+                inv.return_value(GLib.Variant("(ssss)", ("Pianist", "sysEthan1", backend.VERSION, "1.2")))
+            elif method == "CloseNotification":
+                (nid,) = params.unpack()
+                self.emit("toast-close", {"id": nid}, ["toasts"])
+                self.notify_closed(nid, 3)
+                inv.return_value(None)
+            elif method == "Notify":
+                app, replaces, icon, summary, body, actions, hints, timeout = params.unpack()
+                nid = self.add_note(app, replaces, icon, summary, body, actions, hints, timeout)
+                inv.return_value(GLib.Variant("(u)", (nid,)))
+            else:
+                inv.return_dbus_error("org.freedesktop.DBus.Error.UnknownMethod", method)
+        except Exception as e:
+            log("bildirim hatası:", traceback.format_exc())
+            inv.return_dbus_error("org.freedesktop.DBus.Error.Failed", str(e))
+
+    def add_note(self, app, replaces, icon, summary, body, actions, hints, timeout):
+        nid = replaces or self.next_id
+        if not replaces:
+            self.next_id += 1
+        icon = icon or hints.get("image-path") or ""
+        urgency = hints.get("urgency", 1)
+        if isinstance(urgency, (bytes, bytearray)):
+            urgency = urgency[0] if urgency else 1
+        note = {"id": nid, "app": app or "Uygulama", "icon": backend.icon_path(icon) if icon else "",
+                "summary": summary[:200], "body": backend.clean_markup(body)[:600],
+                "actions": [{"key": actions[i], "label": actions[i + 1]} for i in range(0, len(actions) - 1, 2)
+                            if actions[i] != "default"],
+                "default": "default" in actions[::2], "urgency": int(urgency),
+                "timeout": timeout, "time": time.strftime("%H:%M")}
+        self.notes = [n for n in self.notes if n["id"] != nid]
+        self.notes.insert(0, note)
+        del self.notes[50:]
+        quick_open = self.windows.get("quick") and self.windows["quick"].get_visible()
+        if not quick_open:
+            self.unread += 1
+        self.push_notes()
+        if not backend.load_conf().get("dnd") or note["urgency"] >= 2:
+            self.ensure_toasts()
+            if self.toasts_ready:
+                self.emit("toast", note, ["toasts"])
+            else:
+                self.toast_queue.append(note)
+        return nid
+
+    def notify_local(self, summary, body, icon="", timeout=-1):
+        self.add_note("Pianist", 0, icon, summary, body, [], {}, timeout)
+
+    def push_notes(self):
+        self.emit("notes", {"unread": self.unread, "count": len(self.notes)}, ["panel"])
+        if "quick" in self.views:
+            self.emit("notes-changed", {}, ["quick"])
+
+    def notify_closed(self, nid, reason):
+        if self.bus:
+            self.bus.emit_signal(None, "/org/freedesktop/Notifications", "org.freedesktop.Notifications",
+                                 "NotificationClosed", GLib.Variant("(uu)", (nid, reason)))
+
+    def notify_action(self, nid, key):
+        if self.bus:
+            self.bus.emit_signal(None, "/org/freedesktop/Notifications", "org.freedesktop.Notifications",
+                                 "ActionInvoked", GLib.Variant("(us)", (nid, key)))
+        self.notify_closed(nid, 2)
+
+    def ensure_toasts(self):
+        if "toasts" in self.windows:
+            return
+        win = Gtk.Window(type=Gtk.WindowType.TOPLEVEL, title="Pianist Bildirimler")
+        win.set_decorated(False)
+        win.set_type_hint(Gdk.WindowTypeHint.NOTIFICATION)
+        win.set_skip_taskbar_hint(True); win.set_skip_pager_hint(True)
+        win.set_keep_above(True); win.stick()
+        win.set_accept_focus(False)
+        win.set_default_size(TOAST_W, 1)
+        self.toasts_ready = False
+        view = self.make_view("toasts.html")
+        self.views["toasts"] = view
+        win.add(view)
+        self.windows["toasts"] = win
+        self.add_window(win)
+
+    def size_toasts(self, height):
+        self.toast_h = height
+        win = self.windows.get("toasts")
+        if not win:
+            return
+        if height <= 0:
+            win.hide(); return
+        g = self.geometry()
+        win.resize(TOAST_W, height)
+        win.move(g.x + g.width - TOAST_W - GAP, g.y + g.height - PANEL_H - height - GAP)
+        if not win.get_visible():
+            win.show_all()
 
 
 if __name__ == "__main__":

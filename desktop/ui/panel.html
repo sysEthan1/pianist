@@ -32,7 +32,10 @@
   .ram { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
   .ram .bar { width: 36px; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
   .ram .bar i { display: block; height: 100%; background: var(--accent); }
-  .tip { position: fixed; bottom: 52px; }
+  .tray.open { background: var(--soft); }
+  .bell { position: relative; display: inline-flex; }
+  .bell i { position: absolute; top: -4px; right: -6px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px;
+            background: var(--accent); color: #1b1a24; font: 700 10px/15px var(--font); font-style: normal; text-align: center; }
 </style>
 </head>
 <body data-page="panel">
@@ -42,7 +45,7 @@
   <div class="center" id="center"></div>
   <div class="right">
     <div class="tray" id="assist" title="Pianist Asistan"></div>
-    <div class="tray" id="status" title="Ağ ve ses — fare tekerleği ile sesi ayarlayın"></div>
+    <div class="tray" id="status" title="Hızlı ayarlar — fare tekerleği ile ses"></div>
     <div class="tray clock" id="clock"></div>
   </div>
 <script src="js/icons.js"></script>
